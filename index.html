@@ -130,10 +130,10 @@
 
     /* Hero */
     .hero {
-      padding: 52px 0 48px;
+      padding: 46px 0 44px;
       display: grid;
-      grid-template-columns: 1.18fr 0.82fr;
-      gap: 44px;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 36px;
       align-items: center;
     }
     .hero-emblem-row {
@@ -243,37 +243,95 @@
       width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block;
     }
 
-    /* Interactive Garmin Showcase */
+    /* Interactive Garmin 3-Screen Cockpit Showcase (Center + Left/Right Setup Wings) */
     .showcase-card {
       background: linear-gradient(180deg, #151e30 0%, #0d1320 100%);
       border: 1px solid var(--border-accent);
       border-radius: 22px;
-      padding: 22px 20px 18px;
+      padding: 20px 16px 16px;
       text-align: center;
       box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+    .cockpit-trio {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0;
+      padding: 4px 0 2px;
+    }
+    .wing-screen-wrap {
+      width: 118px;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 0.2s, opacity 0.2s;
+      opacity: 0.86;
+      z-index: 1;
+      position: relative;
+    }
+    .wing-screen-wrap.left {
+      margin-right: -20px;
+      transform: perspective(600px) rotateY(14deg) scale(0.92);
+    }
+    .wing-screen-wrap.right {
+      margin-left: -20px;
+      transform: perspective(600px) rotateY(-14deg) scale(0.92);
+    }
+    .wing-screen-wrap:hover {
+      opacity: 1;
+      z-index: 3;
+    }
+    .wing-screen-wrap.left:hover {
+      transform: perspective(600px) rotateY(6deg) scale(0.97);
+    }
+    .wing-screen-wrap.right:hover {
+      transform: perspective(600px) rotateY(-6deg) scale(0.97);
+    }
+    .wing-bezel {
+      background: #161b24;
+      border: 2px solid #334155;
+      border-radius: 14px;
+      padding: 6px 6px 8px;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.65);
+    }
+    .wing-bezel img {
+      width: 100%;
+      height: auto;
+      border-radius: 5px;
+      display: block;
+    }
+    .wing-cap {
+      display: block;
+      font-size: 0.62rem;
+      font-weight: 800;
+      color: #94a3b8;
+      margin-top: 5px;
+      letter-spacing: 0.03em;
     }
     .edge-bezel {
       display: inline-block;
       background: #1b2028;
-      border: 3px solid #384152;
-      border-radius: 26px;
-      padding: 14px 14px 22px;
-      box-shadow: inset 0 2px 6px rgba(255,255,255,0.08), 0 12px 28px rgba(0,0,0,0.6);
+      border: 3px solid #475569;
+      border-radius: 24px;
+      padding: 12px 12px 18px;
+      box-shadow: inset 0 2px 6px rgba(255,255,255,0.08), 0 16px 36px rgba(0,0,0,0.75);
       position: relative;
+      z-index: 2;
+      flex-shrink: 0;
     }
     .edge-bezel::after {
       content: "GARMIN EDGE";
       display: block;
-      font-size: 0.62rem;
+      font-size: 0.6rem;
       font-weight: 800;
       letter-spacing: 0.18em;
       color: #64748b;
-      margin-top: 8px;
+      margin-top: 7px;
     }
     .edge-screen {
-      width: 226px;
-      height: 376px;
-      border-radius: 8px;
+      width: 198px;
+      height: 330px;
+      border-radius: 7px;
       display: block;
       border: 1px solid #000;
     }
@@ -613,6 +671,7 @@
         grid-template-columns: 1fr;
       }
       .nav-links { display: none; }
+      .wing-screen-wrap { display: none; }
     }
   </style>
 </head>
@@ -652,7 +711,7 @@
             <span class="hero-kicker">EDGE GEARLINK • INDOOR CYCLING BRIDGE</span>
             <div class="pill">
               <span class="dot-ok"></span>
-              <span>Release v2.1.3 • Garmin Edge 840 / 850 / 1040 / 1050 / 1060</span>
+              <span>Release v2.2.0 • Garmin Edge 840 / 850 / 1040 / 1050 / 1060</span>
             </div>
           </div>
         </div>
@@ -698,11 +757,31 @@
         </div>
       </div>
 
-      <!-- Interactive Garmin Simulator Preview -->
+      <!-- Interactive Garmin 3-Screen Cockpit Preview (Keypad + Left/Right Live Setup Menus) -->
       <div class="showcase-card">
-        <div class="edge-bezel">
-          <img id="sim-preview" class="edge-screen" src="./assets/sim_cockpit_shifter.png" alt="Garmin Edge GearLink UI">
+        <div class="cockpit-trio">
+          <!-- Left Wing: Dongle Setup -->
+          <div class="wing-screen-wrap left" onclick="showScreen('setup_dongle', document.getElementById('tab-setup-dongle'))" title="Dongle Setup vergrößern">
+            <div class="wing-bezel">
+              <img src="./assets/sim_setup_dongle.png" alt="Dongle Setup Menu">
+              <span class="wing-cap">◀ Dongle Setup</span>
+            </div>
+          </div>
+
+          <!-- Center Main Garmin Edge -->
+          <div class="edge-bezel">
+            <img id="sim-preview" class="edge-screen" src="./assets/sim_cockpit_shifter.png" alt="Garmin Edge GearLink UI">
+          </div>
+
+          <!-- Right Wing: 58-Key Mapping -->
+          <div class="wing-screen-wrap right" onclick="showScreen('setup_keys', document.getElementById('tab-setup-keys'))" title="Tastenbelegung vergrößern">
+            <div class="wing-bezel">
+              <img src="./assets/sim_setup_keys.png" alt="Key Mapping Menu">
+              <span class="wing-cap"><span data-de>58 Tasten ▶</span><span data-en>58 Keys ▶</span><span data-ja>58キー設定 ▶</span></span>
+            </div>
+          </div>
         </div>
+
         <div class="theme-tabs">
           <button class="theme-tab active" id="tab-cockpit" onclick="showScreen('cockpit', this)">Cockpit Dark</button>
           <button class="theme-tab" id="tab-colorblind" onclick="showScreen('colorblind', this)">
@@ -713,6 +792,12 @@
           </button>
           <button class="theme-tab" id="tab-junkichi" onclick="showScreen('junkichi', this)">
             <span data-de>Junkichi</span><span data-en>Junkichi</span><span data-ja>✦ Junkichi</span>
+          </button>
+          <button class="theme-tab" id="tab-setup-dongle" onclick="showScreen('setup_dongle', this)">
+            ⚙ Dongle Setup
+          </button>
+          <button class="theme-tab" id="tab-setup-keys" onclick="showScreen('setup_keys', this)">
+            <span data-de>⚙ 58 Tasten</span><span data-en>⚙ 58 Keys</span><span data-ja>⚙ キー設定</span>
           </button>
           <button class="theme-tab" id="tab-qr" onclick="showScreen('qr', this)">Info &amp; QR</button>
         </div>
@@ -906,9 +991,9 @@
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
             <esp-web-install-button manifest="./firmware-manifest.json">
               <button slot="activate" class="btn btn-primary">
-                <span data-de>⚡ Firmware v2.1.3 jetzt flashen</span>
-                <span data-en>⚡ Install Firmware v2.1.3</span>
-                <span data-ja>⚡ ファームウェア v2.1.3 を書き込む</span>
+                <span data-de>⚡ Firmware v2.2.0 jetzt flashen</span>
+                <span data-en>⚡ Install Firmware v2.2.0</span>
+                <span data-ja>⚡ ファームウェア v2.2.0 を書き込む</span>
               </button>
               <span slot="unsupported" style="color:var(--amber); font-size:0.85rem;">
                 <span data-de>Bitte in Google Chrome oder Microsoft Edge am PC/Mac öffnen (WebSerial).</span>
@@ -918,7 +1003,7 @@
             </esp-web-install-button>
 
             <a class="btn btn-secondary" style="padding:10px 14px; font-size:0.84rem;"
-               href="./firmware/EdgeBleKeyboard_v2.1.3_ESP32S3_0x0.bin" download>
+               href="./firmware/EdgeBleKeyboard_v2.2.0_ESP32S3_0x0.bin" download>
               <code>.bin</code> Download (0x0)
             </a>
           </div>
@@ -941,85 +1026,95 @@
           </p>
 
           <div class="prg-grid">
-            <a class="prg-link" href="./firmware/GarminBleKeypad_v2.1.3_Edge840.prg" download>
-              <span>Edge 840 / Solar</span> <small>v2.1.3 ↓</small>
+            <a class="prg-link" href="./firmware/GarminBleKeypad_v2.2.0_Edge840.prg" download>
+              <span>Edge 840 / Solar</span> <small>v2.2.0 ↓</small>
             </a>
-            <a class="prg-link" href="./firmware/GarminBleKeypad_v2.1.3_Edge850.prg" download>
-              <span>Edge 850</span> <small>v2.1.3 ↓</small>
+            <a class="prg-link" href="./firmware/GarminBleKeypad_v2.2.0_Edge850.prg" download>
+              <span>Edge 850</span> <small>v2.2.0 ↓</small>
             </a>
-            <a class="prg-link" href="./firmware/GarminBleKeypad_v2.1.3_Edge1040.prg" download>
-              <span>Edge 1040 / Solar</span> <small>v2.1.3 ↓</small>
+            <a class="prg-link" href="./firmware/GarminBleKeypad_v2.2.0_Edge1040.prg" download>
+              <span>Edge 1040 / Solar</span> <small>v2.2.0 ↓</small>
             </a>
-            <a class="prg-link" href="./firmware/GarminBleKeypad_v2.1.3_Edge1050.prg" download>
-              <span>Edge 1050</span> <small>v2.1.3 ↓</small>
+            <a class="prg-link" href="./firmware/GarminBleKeypad_v2.2.0_Edge1050.prg" download>
+              <span>Edge 1050</span> <small>v2.2.0 ↓</small>
             </a>
-            <a class="prg-link" style="grid-column: span 2;" href="./firmware/GarminBleKeypad_v2.1.3_Edge1060.prg" download>
-              <span>Edge 1060</span> <small>v2.1.3 ↓</small>
+            <a class="prg-link" style="grid-column: span 2;" href="./firmware/GarminBleKeypad_v2.2.0_Edge1060.prg" download>
+              <span>Edge 1060</span> <small>v2.2.0 ↓</small>
             </a>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- EARLY ACCESS / POLAR.SH COMING SOON & GITHUB FEEDBACK SECTION -->
+    <!-- TRIAL 10x30m + DUAL UNLOCK (USB WebSerial + Garmin TextPicker) & POLAR.SH COMING SOON -->
     <section id="unlock">
       <div class="unlock-card">
         <div>
           <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px;">
             <span class="pill" style="background:rgba(34,197,94,0.14); border-color:rgba(34,197,94,0.4); color:#4ade80;">
               <i class="dot-ok"></i>
-              <span data-de>Early-Adopter Preview • v2.1.3 aktuell 100 % frei nutzbar</span>
-              <span data-en>Early-Adopter Preview • v2.1.3 currently 100% free to use</span>
-              <span data-ja>先行プレビュー公開中 • v2.1.3 は現在すべての機能を無料で利用可能</span>
+              <span data-de>Fair Try &amp; Buy • 10 Sessions à 30 Min. kostenlos (ab 1. Tastendruck)</span>
+              <span data-en>Fair Try &amp; Buy • 10 × 30-Min Sessions Free (starts on 1st key press)</span>
+              <span data-ja>無料トライアル • 30分×10セッション無料（初回ボタン操作から計測）</span>
             </span>
             <span class="pill" style="background:rgba(245,158,11,0.14); border-color:rgba(245,158,11,0.4); color:#fbbf24;">
-              <span data-de>Polar.sh Lizenz-Shop: Coming Soon</span>
-              <span data-en>Polar.sh License Store: Coming Soon</span>
-              <span data-ja>Polar.sh ライセンスストア：近日公開 (Coming Soon)</span>
+              <span data-de>Polar.sh Checkout: Coming Soon</span>
+              <span data-en>Polar.sh Checkout: Coming Soon</span>
+              <span data-ja>Polar.sh ストア：近日公開</span>
             </span>
           </div>
           <h2 style="font-size:1.62rem; margin-bottom:10px;">
-            <span data-de>Jetzt kostenlos auf der Rolle testen – Interesse &amp; Wünsche direkt melden</span>
-            <span data-en>Ride &amp; Test Free Today — Register Interest &amp; Share Ideas</span>
-            <span data-ja>まずはローラー台で無料体験 — ご感想・機能リクエストをお寄せください</span>
+            <span data-de>10 Ausfahrten kostenlos testen – Freischaltung am Garmin oder per 1-Klick-USB</span>
+            <span data-en>Test 10 Rides Free — Unlock on Garmin or via 1-Click USB</span>
+            <span data-ja>10回のライドでじっくり体験 — Garmin本体またはUSBワンクリックで永久解除</span>
           </h2>
-          <p style="color:var(--muted); font-size:0.95rem; margin-bottom:14px;" data-de>
-            Die lebenslange Einmal-Lizenz (kein Abo, inkl. Promo-Codes via <strong>Polar.sh</strong>) befindet sich aktuell im Aufbau – solange kannst du <strong>Release v2.1.3 ohne Einschränkung testen</strong>! Dir gefällt das Projekt, du möchtest dir einen <strong>Early-Bird-Vorteil</strong> vormerken oder hast Wünsche &amp; Kritik? Hinterlasse einfach mit einem Klick eine kurze Nachricht im offiziellen GitHub-Board.
+          <p style="color:var(--muted); font-size:0.94rem; margin-bottom:14px;" data-de>
+            <strong>Version v2.2.0</strong> enthält <strong>10 volle Trainings-Sessions à 30 Minuten</strong> (gezählt erst ab dem 1. echten Schalt- oder Tastendruck!). Deinen 12-stelligen Freischaltcode (<code>XXXX-XXXX-XXXX</code>) überträgst du bequem <strong>per 1-Klick-USB rechts im Browser</strong> oder kabellos per <strong>Copy &amp; Paste in der Garmin Connect IQ Smartphone-App</strong> (Einstellungen von <em>GearLink</em>).
           </p>
-          <p style="color:var(--muted); font-size:0.95rem; margin-bottom:14px;" data-en>
-            Our fair one-time lifetime license (zero subscriptions, promo codes via <strong>Polar.sh</strong>) is launching soon—until then, <strong>Release v2.1.3 runs completely unrestricted</strong>! Enjoying Edge GearLink, want to claim an <strong>Early-Bird launch perk</strong>, or have feature ideas &amp; bug reports? Drop a quick note on our central GitHub tracker with one click.
+          <p style="color:var(--muted); font-size:0.94rem; margin-bottom:14px;" data-en>
+            <strong>Release v2.2.0</strong> includes <strong>10 full 30-minute training sessions</strong> (counted only from your first actual shift or key press!). Apply your 12-character lifetime key (<code>XXXX-XXXX-XXXX</code>) via <strong>1-Click USB WebSerial</strong> on the right, or wirelessly via <strong>Copy &amp; Paste in the Garmin Connect IQ phone app</strong> (<em>GearLink → Settings</em>).
           </p>
-          <p style="color:var(--muted); font-size:0.95rem; margin-bottom:14px;" data-ja>
-            買い切り型ライセンス（サブスクなし・<strong>Polar.sh</strong> プロモコード対応）は現在準備中のため、<strong>現行 v2.1.3 は制限なくすべて無料でお試しいただけます</strong>。気に入っていただけた方や<strong>先行割引（Early-Bird）</strong>をご希望の方、ご要望・不具合のご報告は、ワンクリックで公式 GitHub ボードへお気軽にお寄せください。
+          <p style="color:var(--muted); font-size:0.94rem; margin-bottom:14px;" data-ja>
+            <strong>v2.2.0</strong> では、<strong>30分×10回分のフルセッションを無料体験</strong>できます（初回操作からカウント開始）。12桁の永久キー（<code>XXXX-XXXX-XXXX</code>）は、右側の <strong>USBワンクリック認証</strong> またはスマートフォンの <strong>Garmin Connect IQ アプリ設定（コピペ送信）</strong> の両方に対応しています。
           </p>
 
           <div style="display:flex; flex-wrap:wrap; gap:10px;">
-            <a class="btn btn-secondary" style="padding:9px 14px; font-size:0.84rem;"
-               href="https://github.com/phuetter/Edge_GearLink" target="_blank" rel="noopener">
-              ⭐ <span data-de>Projekt auf GitHub merken (Star)</span><span data-en>Star on GitHub to Follow</span><span data-ja>GitHub で Star を付けて応援</span>
-            </a>
-            <button class="btn btn-secondary" style="padding:9px 14px; font-size:0.84rem;" onclick="openGithubIssue('feedback')">
-              💬 <span data-de>Wunsch, Idee oder Fehler melden</span><span data-en>Submit Feature Idea / Bug Report</span><span data-ja>機能リクエスト・不具合を報告</span>
+            <button class="btn btn-primary" style="padding:10px 16px; font-size:0.88rem;" onclick="openPolarCheckout()">
+              🚀 <span data-de>Interesse &amp; Early-Bird-Lizenz anfragen</span><span data-en>Register Interest &amp; Request Early-Bird</span><span data-ja>先行特典（Early-Bird）を申し込む</span>
+            </button>
+            <button class="btn btn-secondary" style="padding:10px 14px; font-size:0.84rem;" onclick="openGithubIssue('feedback')">
+              💬 <span data-de>Wunsch / Feedback auf GitHub</span><span data-en>Submit Idea / Feedback</span><span data-ja>機能リクエスト・ご感想</span>
             </button>
           </div>
         </div>
 
         <div class="unlock-form">
-          <label for="chip-id-input">
-            <span data-de>Optional – Dein Edge-Modell oder Dongle-ID:</span>
-            <span data-en>Optional — Your Edge Model or Dongle ID:</span>
-            <span data-ja>任意 — お使いの Edge 機種名またはドングルID：</span>
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+            <label for="chip-id-input" style="margin-bottom:0;">
+              <span data-de>1. Dongle Hardware-ID:</span>
+              <span data-en>1. Dongle Hardware ID:</span>
+              <span data-ja>1. ドングル ハードウェアID：</span>
+            </label>
+            <button type="button" onclick="readDongleViaUsb()" style="background:#172033; border:1px solid #38bdf8; color:#38bdf8; border-radius:6px; padding:3px 8px; font-size:0.74rem; font-weight:700; cursor:pointer;">
+              🔌 <span data-de>Per USB auslesen</span><span data-en>Read via USB</span><span data-ja>USBから読取</span>
+            </button>
+          </div>
+          <input type="text" id="chip-id-input" placeholder="z. B. A4CF1289E3B0" maxlength="32">
+
+          <label for="license-key-input">
+            <span data-de>2. Lizenzcode (falls bereits vorhanden):</span>
+            <span data-en>2. License Key (if you already have one):</span>
+            <span data-ja>2. ライセンスキー（お持ちの方）：</span>
           </label>
-          <input type="text" id="chip-id-input" placeholder="z. B. Edge 1040 / Zwift iPad" maxlength="40">
-          <button class="btn btn-primary" style="width:100%;" onclick="openPolarCheckout()">
-            <span data-de>🚀 Interesse bekunden &amp; Early-Bird vormerken</span>
-            <span data-en>🚀 Register Interest &amp; Claim Early-Bird</span>
-            <span data-ja>🚀 興味あり・先行特典（Early-Bird）に申し込む</span>
+          <input type="text" id="license-key-input" placeholder="XXXX-XXXX-XXXX" maxlength="20" style="text-transform:uppercase;">
+
+          <button class="btn btn-secondary" style="width:100%; border-color:#22c55e; color:#4ade80;" onclick="unlockDongleViaUsb()">
+            🔓 <span data-de>Dongle jetzt per USB freischalten</span><span data-en>Unlock Dongle via USB Now</span><span data-ja>USB経由でドングルを永久解除</span>
           </button>
           <div class="unlock-note" id="unlock-status">
-            <span data-de>Öffnet ein vorausgefülltes Ticket auf GitHub (<code>Edge_GearLink/issues</code>) – Lizenz-Checkout folgt in Kürze!</span>
-            <span data-en>Opens a pre-filled note on GitHub (<code>Edge_GearLink/issues</code>) — Polar.sh checkout coming soon!</span>
-            <span data-ja>GitHub（<code>Edge_GearLink/issues</code>）に入力済みの投稿画面を開きます（決済機能は近日公開）。</span>
+            <span data-de>Kabellose Alternative: Code in der <strong>Garmin Connect IQ Handy-App</strong> (oder <em>Garmin Express</em>) unter <em>GearLink → Einstellungen</em> einfügen!</span>
+            <span data-en>Wireless alternative: Paste your key in the <strong>Garmin Connect IQ phone app</strong> (or <em>Garmin Express</em>) under <em>GearLink → Settings</em>!</span>
+            <span data-ja>ワイヤレス解除：スマホの <strong>Garmin Connect IQ アプリ</strong>（GearLink の設定欄）にキーを貼り付けても解除できます。</span>
           </div>
         </div>
       </div>
@@ -1105,7 +1200,7 @@
 
   <footer>
     <div class="container">
-      <strong>Edge GearLink (Indoor Cycling Bridge)</strong> • v2.1.3 • Created by Peter Hütter<br>
+      <strong>Edge GearLink (Indoor Cycling Bridge)</strong> • v2.2.0 • Created by Peter Hütter<br>
       <span data-de>Unabhängiges Zubehörprojekt – steht in keiner geschäftlichen Verbindung zu Garmin, Zwift, ROUVY oder MyWhoosh.</span>
       <span data-en>Independent cycling accessory project — not affiliated with Garmin, Zwift, ROUVY, or MyWhoosh.</span>
       <span data-ja>本プロジェクトは独立したサイクリングアクセサリーであり、Garmin、Zwift、ROUVY、MyWhoosh とは提携関係にありません。</span>
@@ -1117,11 +1212,13 @@
     const POLAR_CHECKOUT_URL = ""; // z. B. "https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_.../redirect"
 
     const SCREENS = {
-      cockpit:    { sim: "./assets/sim_cockpit_shifter.png", dongle: "./assets/dongle_splash_shifter.png" },
-      colorblind: { sim: "./assets/sim_colorblind.png",      dongle: "./assets/dongle_splash_shifter.png" },
-      firehorse:  { sim: "./assets/sim_firehorse.png",       dongle: "./assets/dongle_splash_shifter.png" },
-      junkichi:   { sim: "./assets/sim_junkichi.png",        dongle: "./assets/dongle_splash_shifter.png" },
-      qr:         { sim: "./assets/sim_info_qr.png",         dongle: "./assets/dongle_splash_std.png" }
+      cockpit:      { sim: "./assets/sim_cockpit_shifter.png", dongle: "./assets/dongle_splash_shifter.png" },
+      colorblind:   { sim: "./assets/sim_colorblind.png",      dongle: "./assets/dongle_splash_shifter.png" },
+      firehorse:    { sim: "./assets/sim_firehorse.png",       dongle: "./assets/dongle_splash_shifter.png" },
+      junkichi:     { sim: "./assets/sim_junkichi.png",        dongle: "./assets/dongle_splash_shifter.png" },
+      setup_dongle: { sim: "./assets/sim_setup_dongle.png",    dongle: "./assets/dongle_splash_shifter.png" },
+      setup_keys:   { sim: "./assets/sim_setup_keys.png",      dongle: "./assets/dongle_splash_shifter.png" },
+      qr:           { sim: "./assets/sim_info_qr.png",         dongle: "./assets/dongle_splash_std.png" }
     };
 
     let userManuallyPickedScreen = false;
@@ -1201,6 +1298,110 @@
         ? `${POLAR_CHECKOUT_URL}${sep}metadata[chip_id]=${encodeURIComponent(chipId)}`
         : POLAR_CHECKOUT_URL;
       window.open(url, "_blank", "noopener");
+    }
+
+    // === WebSerial 1-Klick USB Auslesen & Freischalten (Weg B direkt im Browser!) ===
+    async function exchangeWebSerialCommand(cmdLine) {
+      const curLang = document.body.getAttribute("data-lang");
+      const statusEl = document.getElementById("unlock-status");
+      if (!("serial" in navigator)) {
+        statusEl.innerHTML = curLang === "de"
+          ? "<span style='color:#fbbf24'>Bitte in Google Chrome oder Microsoft Edge am PC/Mac öffnen (WebSerial benötigt HTTPS oder localhost).</span>"
+          : "<span style='color:#fbbf24'>Please open in Google Chrome or Microsoft Edge on desktop (WebSerial requires HTTPS or localhost).</span>";
+        return null;
+      }
+      let port = null;
+      let reader = null;
+      let cancelTimer = null;
+      try {
+        port = await navigator.serial.requestPort();
+        await port.open({ baudRate: 115200 });
+        // Wichtig fuer ESP32-S3 Native USB-CDC (HWCDC): DTR aktivieren, damit der Chip TX-Antworten sendet!
+        if (port.setSignals) {
+          await port.setSignals({ dataTerminalReady: true, requestToSend: false });
+        }
+        await new Promise(r => setTimeout(r, 60));
+
+        const encoder = new TextEncoder();
+        const writer = port.writable.getWriter();
+        await writer.write(encoder.encode("\n" + cmdLine + "\n"));
+        writer.releaseLock();
+
+        reader = port.readable.getReader();
+        const decoder = new TextDecoder();
+        let acc = "";
+        cancelTimer = setTimeout(() => {
+          if (reader) { try { reader.cancel(); } catch (_) {} }
+        }, 2500);
+
+        while (true) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          if (value) {
+            acc += decoder.decode(value, { stream: true });
+            if (acc.includes("GEARLINK:") && acc.includes("\n")) break;
+          }
+        }
+        clearTimeout(cancelTimer);
+        reader.releaseLock();
+        reader = null;
+        await port.close();
+        return acc;
+      } catch (err) {
+        if (cancelTimer) clearTimeout(cancelTimer);
+        if (reader) {
+          try { await reader.cancel(); } catch (_) {}
+          try { reader.releaseLock(); } catch (_) {}
+        }
+        if (port) { try { await port.close(); } catch (_) {} }
+        if (err && err.name !== "NotFoundError") {
+          statusEl.innerHTML = curLang === "de"
+            ? "<span style='color:#f87171'>USB-Port belegt oder abgebrochen (bitte ggf. PlatformIO Serial Monitor schließen).</span>"
+            : "<span style='color:#f87171'>USB port busy or cancelled (please close any open Serial Monitor first).</span>";
+        }
+        return null;
+      }
+    }
+
+    async function readDongleViaUsb() {
+      const curLang = document.body.getAttribute("data-lang");
+      const statusEl = document.getElementById("unlock-status");
+      const resp = await exchangeWebSerialCommand("GEARLINK:INFO");
+      if (!resp) return;
+      const idMatch = resp.match(/id=([0-9A-Fa-f]{12})/);
+      const licMatch = resp.match(/lic=(\d)/);
+      const usedMatch = resp.match(/used=(\d+)/);
+      if (idMatch) {
+        document.getElementById("chip-id-input").value = idMatch[1].toUpperCase();
+        const isPro = licMatch && licMatch[1] === "1";
+        const used = usedMatch ? usedMatch[1] : "0";
+        statusEl.innerHTML = isPro
+          ? "<span style='color:#4ade80;font-weight:700;'>✓ Dongle " + idMatch[1] + " ist bereits dauerhaft als PRO freigeschaltet!</span>"
+          : "<span style='color:#38bdf8;font-weight:700;'>✓ Hardware-ID gelesen: " + idMatch[1] + " (Trial: " + used + "/10 Sessions)</span>";
+      }
+    }
+
+    async function unlockDongleViaUsb() {
+      const curLang = document.body.getAttribute("data-lang");
+      const statusEl = document.getElementById("unlock-status");
+      const keyVal = (document.getElementById("license-key-input").value || "").trim().toUpperCase();
+      if (keyVal.replace(/[^0-9A-Z]/g, "").length < 12) {
+        statusEl.innerHTML = curLang === "de"
+          ? "<span style='color:#fbbf24'>Bitte zuerst deinen 12-stelligen Lizenzcode (XXXX-XXXX-XXXX) eintragen.</span>"
+          : "<span style='color:#fbbf24'>Please enter your 12-character license code (XXXX-XXXX-XXXX) first.</span>";
+        return;
+      }
+      const resp = await exchangeWebSerialCommand("GEARLINK:UNLOCK:" + keyVal);
+      if (!resp) return;
+      if (resp.includes("GEARLINK:UNLOCK:OK")) {
+        statusEl.innerHTML = curLang === "de"
+          ? "<span style='color:#4ade80;font-weight:700;'>🎉 Erfolg! Dein Dongle ist jetzt dauerhaft als PRO-Vollversion freigeschaltet!</span>"
+          : "<span style='color:#4ade80;font-weight:700;'>🎉 Success! Your dongle is now permanently unlocked (PRO)!</span>";
+      } else {
+        statusEl.innerHTML = curLang === "de"
+          ? "<span style='color:#f87171;font-weight:700;'>❌ Lizenzcode passt nicht zu dieser Dongle-ID. Bitte Code prüfen!</span>"
+          : "<span style='color:#f87171;font-weight:700;'>❌ License code does not match this dongle's hardware ID!</span>";
+      }
     }
 
     // Auto-detect URL ?lang=ja / browser language & prefill ?id=... from QR code scan!
