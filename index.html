@@ -1,0 +1,1184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edge GearLink – Customizable Virtual Shifter &amp; Remote Control for Garmin Edge</title>
+  <meta name="description" content="Turn your Garmin Edge (840–1060) into a customizable wireless controller &amp; virtual shifter for Zwift (incl. Apple TV &amp; iPad), ROUVY, and MyWhoosh via the GearLink ESP32 BLE Bridge.">
+  <meta name="keywords" content="Edge GearLink, Garmin Edge, Virtual Shifting, Virtual Shifter, Zwift, Rouvy, MyWhoosh, Zwift Click, ESP32 BLE Bridge, Connect IQ, Indoor Cycling">
+  <meta property="og:title" content="Edge GearLink – Customizable Virtual Shifter &amp; Remote Control">
+  <meta property="og:description" content="Change virtual gears, trigger in-game actions, and capture OS-specific screenshots directly from your Garmin Edge—without extra hardware cluttering your handlebars.">
+  <meta property="og:image" content="./assets/logo.png">
+  <link rel="icon" type="image/png" href="./assets/logo.png">
+  <link rel="apple-touch-icon" href="./assets/logo.png">
+  <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
+  <style>
+    :root {
+      --bg: #080c14;
+      --bg-card: #111827;
+      --bg-card-hover: #172033;
+      --border: #1f2937;
+      --border-accent: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --brand-red: #e63841;
+      --brand-red-glow: rgba(230, 56, 65, 0.25);
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --max-w: 1140px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Inter, "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Meiryo", sans-serif;
+      background: radial-gradient(circle at 20% 0%, #131c31 0%, var(--bg) 52%);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: var(--cyan); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Language visibility (DE / EN / JA) */
+    body[data-lang="de"] [data-en],
+    body[data-lang="de"] [data-ja] { display: none !important; }
+    body[data-lang="en"] [data-de],
+    body[data-lang="en"] [data-ja] { display: none !important; }
+    body[data-lang="ja"] [data-de],
+    body[data-lang="ja"] [data-en] { display: none !important; }
+
+    /* Subtle Junkichi gold-shimmer Easter Egg when Junkichi tab is active in Japanese */
+    body[data-lang="ja"] #tab-junkichi.active {
+      background: linear-gradient(135deg, #f59e0b 0%, #fde68a 50%, #f59e0b 100%);
+      color: #1a1004;
+      border-color: #fde68a;
+      box-shadow: 0 0 14px rgba(245, 158, 11, 0.45);
+    }
+
+    /* Navbar */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(14px);
+      background: rgba(8, 12, 20, 0.84);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      color: #fff;
+      text-decoration: none !important;
+    }
+    .brand img {
+      width: 42px;
+      height: 42px;
+      border-radius: 10px;
+      border: 1px solid var(--border-accent);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    }
+    .brand span.accent { color: var(--brand-red); }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+    .nav-links a { color: var(--muted); text-decoration: none; transition: color 0.15s; }
+    .nav-links a:hover { color: #fff; }
+    .lang-switch {
+      display: inline-flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border-accent);
+      border-radius: 999px;
+      padding: 2px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .lang-btn.active {
+      background: var(--brand-red);
+      color: #fff;
+    }
+
+    .container {
+      max-width: var(--max-w);
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Hero */
+    .hero {
+      padding: 52px 0 48px;
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .hero-emblem-row {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 18px;
+    }
+    .hero-logo {
+      width: 86px;
+      height: 86px;
+      border-radius: 20px;
+      border: 1.5px solid #334155;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 24px rgba(230, 56, 65, 0.18);
+      flex-shrink: 0;
+    }
+    .hero-meta {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .hero-kicker {
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--cyan);
+      background: rgba(56, 189, 248, 0.1);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      padding: 5px 13px;
+      border-radius: 999px;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 3.6vw, 2.85rem);
+      line-height: 1.15;
+      font-weight: 850;
+      letter-spacing: -0.02em;
+      margin-bottom: 16px;
+    }
+    .hero h1 .highlight {
+      background: linear-gradient(90deg, #ffffff 0%, #38bdf8 55%, #e63841 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p.lead {
+      font-size: 1.07rem;
+      color: var(--muted);
+      margin-bottom: 26px;
+      max-width: 580px;
+    }
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 10px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none !important;
+      transition: transform 0.14s, box-shadow 0.14s, background 0.14s;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--brand-red);
+      color: #fff;
+      box-shadow: 0 8px 24px var(--brand-red-glow);
+    }
+    .btn-primary:hover { background: #f0434c; }
+    .btn-secondary {
+      background: var(--bg-card);
+      color: #fff;
+      border-color: var(--border-accent);
+    }
+    .btn-secondary:hover { background: var(--bg-card-hover); }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .hero-badges span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot-ok {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--green); display: inline-block;
+    }
+
+    /* Interactive Garmin Showcase */
+    .showcase-card {
+      background: linear-gradient(180deg, #151e30 0%, #0d1320 100%);
+      border: 1px solid var(--border-accent);
+      border-radius: 22px;
+      padding: 22px 20px 18px;
+      text-align: center;
+      box-shadow: 0 22px 50px rgba(0, 0, 0, 0.55);
+    }
+    .edge-bezel {
+      display: inline-block;
+      background: #1b2028;
+      border: 3px solid #384152;
+      border-radius: 26px;
+      padding: 14px 14px 22px;
+      box-shadow: inset 0 2px 6px rgba(255,255,255,0.08), 0 12px 28px rgba(0,0,0,0.6);
+      position: relative;
+    }
+    .edge-bezel::after {
+      content: "GARMIN EDGE";
+      display: block;
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.18em;
+      color: #64748b;
+      margin-top: 8px;
+    }
+    .edge-screen {
+      width: 226px;
+      height: 376px;
+      border-radius: 8px;
+      display: block;
+      border: 1px solid #000;
+    }
+    .theme-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-top: 14px;
+    }
+    .theme-tab {
+      background: #0b101b;
+      border: 1px solid var(--border-accent);
+      color: var(--muted);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .theme-tab:hover { color: #fff; }
+    .theme-tab.active {
+      background: var(--cyan);
+      color: #08101d;
+      border-color: var(--cyan);
+    }
+    .dongle-mini {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .dongle-mini img {
+      width: 112px;
+      height: 56px;
+      border-radius: 5px;
+      border: 1px solid #334155;
+      image-rendering: auto;
+    }
+
+    /* Sections */
+    section { padding: 52px 0; border-top: 1px solid var(--border); }
+    .sec-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 34px;
+    }
+    .sec-head h2 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .sec-head p { color: var(--muted); font-size: 0.98rem; }
+
+    /* Grids */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 20px;
+    }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .card:hover {
+      border-color: var(--border-accent);
+      transform: translateY(-2px);
+    }
+    .card-tag {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .tag-orange { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .tag-cyan { background: rgba(56, 189, 248, 0.15); color: #38bdf8; }
+    .tag-green { background: rgba(34, 197, 94, 0.15); color: #4ade80; }
+    .card h3 { font-size: 1.15rem; margin-bottom: 8px; color: #fff; }
+    .card p { font-size: 0.92rem; color: var(--muted); }
+
+    /* Hardware Requirement Callout */
+    .hw-banner {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.1) 0%, rgba(17, 24, 39, 0.95) 55%);
+      border: 1.5px solid rgba(245, 158, 11, 0.45);
+      border-radius: 18px;
+      padding: 24px 26px;
+      margin-bottom: 26px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 22px;
+      align-items: center;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+    }
+    .hw-banner-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 6px;
+    }
+    .hw-pill {
+      display: inline-block;
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+    .hw-banner p {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 6px;
+    }
+    .hw-warn {
+      font-size: 0.82rem !important;
+      color: #fcd34d !important;
+      margin-bottom: 0 !important;
+    }
+    .hw-links {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      min-width: 225px;
+    }
+    .btn-hw {
+      display: inline-flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 15px;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      background: #0b101b;
+      color: #fff;
+      border: 1px solid var(--border-accent);
+      text-decoration: none !important;
+      transition: all 0.14s;
+    }
+    .btn-hw:hover {
+      border-color: #fbbf24;
+      background: #141d2f;
+      transform: translateY(-1px);
+    }
+    .btn-hw.lilygo {
+      background: rgba(245, 158, 11, 0.16);
+      border-color: rgba(245, 158, 11, 0.55);
+      color: #fef3c7;
+    }
+    .btn-hw.lilygo:hover {
+      background: rgba(245, 158, 11, 0.28);
+    }
+    .hero-hw-note {
+      margin-top: 16px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      font-size: 0.84rem;
+      color: #e2e8f0;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .hero-hw-note a {
+      color: #fbbf24;
+      font-weight: 700;
+    }
+
+    /* Install & Web-Flasher */
+    .install-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .install-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-accent);
+      border-radius: 16px;
+      padding: 26px;
+    }
+    .step-badge {
+      display: inline-block;
+      background: rgba(230, 56, 65, 0.16);
+      color: #ff6b73;
+      font-weight: 800;
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    .install-box h3 { font-size: 1.22rem; margin-bottom: 10px; }
+    .install-box ol {
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 18px;
+    }
+    .install-box li { margin-bottom: 6px; }
+    .prg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 9px;
+      margin-top: 12px;
+    }
+    .prg-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0b101b;
+      border: 1px solid var(--border-accent);
+      border-radius: 9px;
+      padding: 9px 13px;
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.86rem;
+      text-decoration: none !important;
+    }
+    .prg-link:hover { border-color: var(--cyan); background: #111a2c; }
+    .prg-link small { color: var(--cyan); font-weight: 600; }
+
+    /* Unlock / Polar Box */
+    .unlock-card {
+      background: linear-gradient(135deg, #131d33 0%, #191224 100%);
+      border: 1.5px solid #3b4c6b;
+      border-radius: 18px;
+      padding: 30px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 28px;
+      align-items: center;
+    }
+    .unlock-form {
+      background: #0b101b;
+      border: 1px solid var(--border-accent);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .unlock-form label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .unlock-form input {
+      width: 100%;
+      background: #111827;
+      border: 1px solid var(--border-accent);
+      border-radius: 8px;
+      padding: 10px 12px;
+      color: #fff;
+      font-family: Consolas, monospace;
+      font-size: 0.98rem;
+      margin-bottom: 12px;
+    }
+    .unlock-note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    /* Docs list */
+    .docs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+    .doc-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 18px;
+    }
+    .doc-item strong { display: block; font-size: 0.96rem; color: #fff; }
+    .doc-item span { font-size: 0.82rem; color: var(--muted); }
+    .doc-btns { display: flex; gap: 8px; flex-shrink: 0; }
+    .doc-pill {
+      background: #0b101b;
+      border: 1px solid var(--border-accent);
+      color: var(--cyan);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 11px;
+      border-radius: 7px;
+      text-decoration: none !important;
+    }
+    .doc-pill:hover { background: var(--cyan); color: #08101d; }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+    }
+
+    code {
+      font-family: Consolas, monospace;
+      font-size: 0.86em;
+      background: rgba(255,255,255,0.08);
+      padding: 1px 5px;
+      border-radius: 4px;
+      color: #e2e8f0;
+    }
+
+    @media (max-width: 880px) {
+      .hero, .grid-3, .grid-2, .hw-banner, .install-grid, .unlock-card, .docs-grid {
+        grid-template-columns: 1fr;
+      }
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body data-lang="de">
+
+  <!-- Top Navigation -->
+  <nav class="nav">
+    <div class="nav-inner">
+      <a href="#" class="brand">
+        <img src="./assets/logo.png" alt="Edge GearLink Logo">
+        <span>EDGE <span class="accent">GEARLINK</span></span>
+      </a>
+      <div class="nav-links">
+        <a href="#shifter"><span data-de>Virtual Shifter</span><span data-en>Virtual Shifter</span><span data-ja>バーチャル変速</span></a>
+        <a href="#features"><span data-de>Funktionen</span><span data-en>Features</span><span data-ja>主な機能</span></a>
+        <a href="#hardware"><span data-de>Hardware (~15 €)</span><span data-en>Hardware (~$15)</span><span data-ja>必要機材</span></a>
+        <a href="#install"><span data-de>Web-Flasher</span><span data-en>Web Flasher</span><span data-ja>導入・書込</span></a>
+        <a href="#unlock"><span data-de>Lizenz</span><span data-en>License</span><span data-ja>ライセンス</span></a>
+        <a href="#docs"><span data-de>PDFs</span><span data-en>PDFs</span><span data-ja>PDF</span></a>
+      </div>
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button class="lang-btn active" id="btn-de" onclick="setLang('de')">DE</button>
+        <button class="lang-btn" id="btn-en" onclick="setLang('en')">EN</button>
+        <button class="lang-btn" id="btn-ja" onclick="setLang('ja')">日本語</button>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <!-- HERO -->
+    <header class="hero">
+      <div>
+        <div class="hero-emblem-row">
+          <img class="hero-logo" src="./assets/logo.png" alt="Edge GearLink Official Emblem">
+          <div class="hero-meta">
+            <span class="hero-kicker">EDGE GEARLINK • INDOOR CYCLING BRIDGE</span>
+            <div class="pill">
+              <span class="dot-ok"></span>
+              <span>Release v2.1.3 • Garmin Edge 840 / 850 / 1040 / 1050 / 1060</span>
+            </div>
+          </div>
+        </div>
+        <h1>
+          <span data-de>Frei belegbare <span class="highlight">Schalt- &amp; Steuerzentrale</span> für deinen Garmin Edge</span>
+          <span data-en>Customizable <span class="highlight">Virtual Shifter &amp; Remote Control</span></span>
+          <span data-ja>Garmin Edgeを自在に操る<span class="highlight">バーチャルシフター＆リモート</span></span>
+        </h1>
+        <p class="lead" data-de>
+          Verwandle deinen Garmin Edge in eine individuell anpassbare Funk-Fernbedienung für Indoor-Cycling-Apps wie <strong>Zwift</strong> (inkl. Apple TV &amp; iPad), <strong>ROUVY</strong> und <strong>MyWhoosh</strong> – über die verzögerungsfreie GearLink ESP32-BLE-Bridge. Schalte virtuelle Gänge, steuere App-Funktionen und erstelle Screenshots direkt vom Radcomputer aus – ganz ohne zusätzliche Schalthebel am Lenker.
+        </p>
+        <p class="lead" data-en>
+          Turn your Garmin Edge into a fully customizable wireless controller for indoor cycling apps like <strong>Zwift</strong> (incl. Apple TV &amp; iPad), <strong>ROUVY</strong>, and <strong>MyWhoosh</strong> via the low-latency GearLink ESP32 BLE Bridge. Change virtual gears, trigger app actions, and capture workout moments directly from your Edge—without extra hardware cluttering your handlebars.
+        </p>
+        <p class="lead" data-ja>
+          お手持ちの Garmin Edge を、超低遅延の GearLink ESP32 BLE ブリッジ経由で <strong>Zwift</strong>（Apple TV・iPad 対応）、<strong>ROUVY</strong>、<strong>MyWhoosh</strong> 向けのワイヤレスコントローラーへ進化させます。ハンドル周りに余計なスイッチを増やすことなく、バーチャル変速、アプリ操作、OS別スクリーンショット撮影をサイクルコンピューターから直接コントロールできます。
+        </p>
+
+        <div class="cta-row">
+          <a href="#install" class="btn btn-primary">
+            <span data-de>⚡ Direkt im Browser flashen &amp; starten</span>
+            <span data-en>⚡ Flash in Browser &amp; Get Started</span>
+            <span data-ja>⚡ ブラウザから書き込んで始める</span>
+          </a>
+          <a href="#docs" class="btn btn-secondary">
+            <span data-de>📄 PDF-Anleitungen</span>
+            <span data-en>📄 PDF User Guides</span>
+            <span data-ja>📄 PDF ガイドを見る</span>
+          </a>
+        </div>
+
+        <div class="hero-badges">
+          <span><i class="dot-ok"></i> <b data-de>15–35 ms Echtzeit-BLE</b><b data-en>15–35 ms Low-Latency BLE</b><b data-ja>15–35 ms 超低遅延 BLE</b></span>
+          <span><i class="dot-ok"></i> <b data-de>OS-spezifischer Print Screen</b><b data-en>OS-Specific Print Screen</b><b data-ja>OS別スクリーンショット対応</b></span>
+          <span><i class="dot-ok"></i> <b data-de>Schweißfestes Indoor-UI &amp; 5 Themes</b><b data-en>Sweat-Friendly UI &amp; 5 Themes</b><b data-ja>汗に強い大型UI・5種類のテーマ</b></span>
+        </div>
+
+        <div class="hero-hw-note">
+          <span style="color:#fbbf24; font-weight:800;">USB-BLE</span>
+          <span data-de><strong>Benötigte Zusatz-Hardware:</strong> 1× <strong>LILYGO T-Dongle-S3</strong> USB-Stick (mit 0,96" Display, ca. 15–20 €) → <a href="#hardware">Bezugsquellen (LILYGO / Amazon)</a></span>
+          <span data-en><strong>Hardware Requirement:</strong> 1× <strong>LILYGO T-Dongle-S3</strong> USB stick (with 0.96" LCD, ~$15–20) → <a href="#hardware">Where to buy (LILYGO / Amazon)</a></span>
+          <span data-ja><strong>必要な機材：</strong>市販の <strong>LILYGO T-Dongle-S3</strong> USBドングル（0.96インチ液晶付・約2,500円） → <a href="#hardware">購入先（LILYGO公式 / Amazon）</a></span>
+        </div>
+      </div>
+
+      <!-- Interactive Garmin Simulator Preview -->
+      <div class="showcase-card">
+        <div class="edge-bezel">
+          <img id="sim-preview" class="edge-screen" src="./assets/sim_cockpit_shifter.png" alt="Garmin Edge GearLink UI">
+        </div>
+        <div class="theme-tabs">
+          <button class="theme-tab active" id="tab-cockpit" onclick="showScreen('cockpit', this)">Cockpit Dark</button>
+          <button class="theme-tab" id="tab-colorblind" onclick="showScreen('colorblind', this)">
+            <span data-de>Rot-Grün</span><span data-en>Colorblind</span><span data-ja>色覚サポート</span>
+          </button>
+          <button class="theme-tab" id="tab-firehorse" onclick="showScreen('firehorse', this)">
+            <span data-de>Feuerpferd</span><span data-en>Firehorse</span><span data-ja>丙午 (Firehorse)</span>
+          </button>
+          <button class="theme-tab" id="tab-junkichi" onclick="showScreen('junkichi', this)">
+            <span data-de>Junkichi</span><span data-en>Junkichi</span><span data-ja>✦ Junkichi</span>
+          </button>
+          <button class="theme-tab" id="tab-qr" onclick="showScreen('qr', this)">Info &amp; QR</button>
+        </div>
+        <div class="dongle-mini">
+          <img id="dongle-preview" src="./assets/dongle_splash_shifter.png" alt="ESP32-S3 Splash">
+          <div style="text-align:left">
+            <strong style="color:#fff; display:block;">LILYGO T-Dongle-S3 <span style="color:#fbbf24; font-size:0.72rem;" data-de>(benötigt)</span><span style="color:#fbbf24; font-size:0.72rem;" data-en>(required)</span><span style="color:#fbbf24; font-size:0.72rem;" data-ja>(必須機材)</span></strong>
+            <span data-de>0,96" Farb-TFT • <a href="#hardware" style="color:#fbbf24;">Bezugsquellen ↓</a></span>
+            <span data-en>0.96" Color TFT • <a href="#hardware" style="color:#fbbf24;">Where to buy ↓</a></span>
+            <span data-ja>0.96" カラー液晶 • <a href="#hardware" style="color:#fbbf24;">購入先を見る ↓</a></span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- VIRTUAL SHIFTER PLATFORMS -->
+    <section id="shifter">
+      <div class="sec-head">
+        <h2>
+          <span data-de>Ein Lenker-Setup für alle großen Indoor-Plattformen</span>
+          <span data-en>One Handlebar Setup for Every Major Indoor Platform</span>
+          <span data-ja>主要なインドアサイクリングアプリをひとつの画面で</span>
+        </h2>
+        <p data-de>Flüsterleises elektronisches Schalten ohne Kettenkrachen unter Last, weniger Verschleiß und ideal für Single-Speed-Ritzel (z. B. Zwift Cog).</p>
+        <p data-en>Whisper-quiet electronic shifting without chain crunching under sprint load, minimal wear, and ready for single-speed cogs.</p>
+        <p data-ja>スプリント中でもチェーン鳴りのない静かな電子変速。ドライブトレインの摩耗を抑え、シングルスピードコグ（Zwift Cog 等）にも最適です。</p>
+      </div>
+
+      <div class="grid-3">
+        <div class="card">
+          <span class="card-tag tag-orange">Zwift • PC / iPad / Apple TV</span>
+          <h3>Zwift (24 Virtual Gears)</h3>
+          <p data-de>Im Hybrid-Modus direkt in Zwift unter <em>Steuerung</em> als nativer <code>Zwift Click</code> koppelbar – schaltet alle 24 Gänge per BLE, <strong>selbst auf Apple TV, iPad &amp; Android</strong> (wo keine Tastatur schalten kann)! Tasten 1–4 steuern parallel PowerUps &amp; Kameras.</p>
+          <p data-en>Pair directly inside Zwift's <em>Controls</em> screen as a native <code>Zwift Click</code>—shifts all 24 virtual gears over BLE, <strong>even on Apple TV, iPad &amp; Android</strong> where keyboard shifting doesn't exist! Buttons 1–4 trigger PowerUps &amp; cameras simultaneously.</p>
+          <p data-ja>ハイブリッドモードにより、Zwiftの<em>コントロール</em>画面でネイティブ <code>Zwift Click</code> として直接ペアリング可能。キーボード変速が使えない <strong>Apple TV・iPad・Android でも全24段のBLE変速</strong>に対応し、同時にボタン1〜4でアイテムや視点切替も行えます。</p>
+        </div>
+
+        <div class="card">
+          <span class="card-tag tag-cyan">ROUVY • PC / Mac / Tablet</span>
+          <h3>ROUVY Native Shifting</h3>
+          <p data-de>Direkt in den ROUVY-Sensoreinstellungen über das integrierte <code>Zwift Click</code>-Protokoll verbinden: Verzögerungsfreie Gangwechsel an jeder Rampe plus 4 frei belegbare HID-Aktionstasten und <code>PRINT SCREEN</code> gleichzeitig.</p>
+          <p data-en>Connect straight in ROUVY's sensor menu via native <code>Zwift Click</code> support: Instantaneous gear changes on climbs and races alongside 4 customizable HID action keys and <code>PRINT SCREEN</code>.</p>
+          <p data-ja>ROUVYのセンサーメニューから標準の <code>Zwift Click</code> プロトコルでそのまま接続。登坂やレース中の瞬時のギアチェンジに加え、4つのカスタムHIDキーと <code>PRINT SCREEN</code> を同時利用できます。</p>
+        </div>
+
+        <div class="card">
+          <span class="card-tag tag-green"><span data-de>MyWhoosh • MyShift (30 Gänge)</span><span data-en>MyWhoosh • MyShift (30 Gears)</span><span data-ja>MyWhoosh • MyShift（全30段）</span></span>
+          <h3>MyWhoosh &amp; IndieVelo</h3>
+          <p data-de>Alle 30 virtuellen <code>MyShift</code>-Gänge über <code>I</code> / <code>K</code> vom Lenker schalten – kombiniert mit <code>Wave</code> (<code>2</code>), Emotes, Kameraperspektiven und plattformabhängigem Screenshot-Shortcut für Windows, iPadOS und Android.</p>
+          <p data-en>Shift across all 30 virtual <code>MyShift</code> gears via <code>I</code> / <code>K</code> from your handlebars—combined with <code>Wave</code> (<code>2</code>), emotes, camera angles, and OS-aware screenshots across Windows, iPadOS, and Android.</p>
+          <p data-ja>全30段の <code>MyShift</code> バーチャルギアをハンドル元の <code>I</code> / <code>K</code> で快適に変速。挨拶（<code>Wave</code>）、エモート、カメラ切替、さらに Windows・iPadOS・Android 対応のスクリーンショット機能も備えています。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HIGHLIGHTS & KEY FEATURES (Harmonized with Connect IQ Store Pitch) -->
+    <section id="features">
+      <div class="sec-head">
+        <h2>
+          <span data-de>Highlights &amp; Funktionen</span>
+          <span data-en>Key Features</span>
+          <span data-ja>ハイライト＆主な機能</span>
+        </h2>
+        <p data-de>Komplette Konfiguration direkt auf dem Touchscreen deines Garmin Edge – ohne PC, ohne Zusatz-Hardware am Lenker.</p>
+        <p data-en>Full on-device customization right on your Garmin Edge touchscreen—zero handlebar clutter, no PC required.</p>
+        <p data-ja>すべての設定は Garmin Edge のタッチスクリーン上で完結。PC不要で、ハンドル周りもすっきり美しく保てます。</p>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <span class="card-tag tag-orange"><span data-de>15–35 ms BLE-Bridge</span><span data-en>15–35 ms Low-Latency BLE</span><span data-ja>15–35 ms 超低遅延 BLE</span></span>
+          <h3 data-de>Virtuelles Schalten (Zwift, ROUVY &amp; MyWhoosh)</h3>
+          <h3 data-en>Virtual Shifting for Zwift, ROUVY &amp; MyWhoosh</h3>
+          <h3 data-ja>バーチャル変速（Zwift・ROUVY・MyWhoosh）</h3>
+          <p data-de>Verzögerungsfreies Hoch- und Runterschalten über die ESP32-Bluetooth-Bridge – per nativer <code>Zwift Click</code>-Emulation (inkl. Apple TV &amp; iPad) sowie über Tastensteuerung, parallel zum laufenden Garmin-Training.</p>
+          <p data-en>Seamless gear up/down control via low-latency ESP32 Bluetooth emulation—supporting native <code>Zwift Click</code> BLE shifting (incl. Apple TV &amp; iPad) and keyboard shifting alongside normal Garmin workout recording.</p>
+          <p data-ja>ESP32 Bluetoothブリッジによる超低遅延のシフトアップ／ダウン。ネイティブ <code>Zwift Click</code> エミュレーション（Apple TV・iPad 対応）とキーボード変速の両方をサポートし、Garminでの通常のワークアウト記録と並行して動作します。</p>
+        </div>
+
+        <div class="card">
+          <span class="card-tag tag-cyan"><span data-de>58 Tasten &amp; 21 Presets</span><span data-en>58 Keys &amp; 21 Presets</span><span data-ja>全58キー＆21種類のプリセット</span></span>
+          <h3 data-de>Frei belegbare Schaltflächen</h3>
+          <h3 data-en>Freely Configurable Buttons</h3>
+          <h3 data-ja>自在にカスタマイズできるボタン配置</h3>
+          <p data-de>Passe das Touchscreen-Layout individuell an und belege die Buttons genau dort, wo dein Daumen sie am besten erreicht – mit virtuellen Gängen, Power-Ups, Ride-Ons, Kameraperspektiven, Widerstandsstufen oder <code>F1–F12</code> / Pfeiltasten.</p>
+          <p data-en>Customize your touchscreen layout and assign your favorite in-game actions, virtual gears, power-ups, Ride-Ons, camera views, or resistance steps (58 HID keys + 21 quick labels) right where your thumb reaches them best.</p>
+          <p data-ja>親指が最も届きやすい位置に合わせてタッチレイアウトを自由にカスタマイズ。バーチャルギア、パワーアップ、Ride On、カメラ視点、負荷調整、<code>F1–F12</code> や矢印キーなど（全58キー＋21種のラベル）を直感的に割り当てられます。</p>
+        </div>
+
+        <div class="card">
+          <span class="card-tag tag-green">iOS / iPadOS • Windows • macOS • Android</span>
+          <h3 data-de>OS-spezifische Print-Screen-Funktion</h3>
+          <h3 data-en>OS-Specific Print Screen Function</h3>
+          <h3 data-ja>OS別スクリーンショット機能</h3>
+          <p data-de>Löse direkt vom Garmin Edge aus saubere Screenshots auf iPadOS/iOS, Windows, macOS oder Android aus – ideal, um Zielsprints, Bestzeiten (PRs) oder Gruppenfahrten mitten in der Belastung festzuhalten, ohne zum Tablet oder Laptop greifen zu müssen.</p>
+          <p data-en>Capture instant, clean screenshots on iOS/iPadOS, Windows, macOS, or Android right from your Garmin Edge—perfect for saving sprint results, PRs, or group ride moments mid-effort without reaching for your keyboard or tablet.</p>
+          <p data-ja>iPadOS/iOS、Windows、macOS、Android のクリーンなスクリーンショットを Garmin Edge からワンタップで撮影。ゴールスプリントや自己ベスト（PR）、グループライドの思い出を、タブレットやキーボードに手を伸ばすことなく高負荷のまま残せます。</p>
+        </div>
+
+        <div class="card">
+          <span class="card-tag tag-orange"><span data-de>5 Farbschemata &amp; iPad-Trick</span><span data-en>5 Color Themes &amp; iPad Toggle</span><span data-ja>5種類のカラーテーマ＆iPad切替</span></span>
+          <h3 data-de>Schweißfestes Indoor-optimiertes Design</h3>
+          <h3 data-en>Sweat-Friendly Indoor UI &amp; 5 Themes</h3>
+          <h3 data-ja>汗に強いインドア専用UI＆5つのテーマ</h3>
+          <p data-de>Großflächige, kontrastreiche Touch-Zonen mit automatischer Großschrift für sichere Bedienung auch mit verschwitzten Fingern. Inkl. 5 Farbschemata (u. a. barrierefreier <em>Rot-Grün-Modus</em>, <em>Feuerpferd</em> &amp; <em>Junkichi</em>), <em>iPad-Tastatur-Umschalter</em> und <em>MAC-Lock</em>.</p>
+          <p data-en>Large, high-contrast touch zones with auto-scaled fonts designed specifically for intense, sweaty indoor sessions. Includes 5 live color themes (incl. <em>Colorblind Safe</em>, <em>Firehorse</em> &amp; <em>Junkichi</em>), <em>iPad on-screen keyboard toggle</em>, and <em>MAC-Lock</em>.</p>
+          <p data-ja>激しいインドアトレーニングで汗をかいた指でも確実に操作できる、大型・高コントラストなタッチゾーンを採用。特別テーマの <strong><em>Junkichi</em></strong> や <strong><em>丙午（Firehorse）</em></strong>、色覚サポートを含む5種類のカラーテーマ、iPad画面キーボード復帰スイッチ、<em>MACロック</em>機能を搭載しています。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- HARDWARE REQUIREMENT & NO-IDE INSTALLATION -->
+    <section id="hardware">
+      <div class="sec-head">
+        <h2>
+          <span data-de>Hardware-Voraussetzung &amp; Installation in 2 Minuten</span>
+          <span data-en>Hardware Requirement &amp; 2-Minute Setup</span>
+          <span data-ja>必要なハードウェア＆2分で完了するかんたん導入</span>
+        </h2>
+        <p data-de>Da Garmin-Radcomputer aus Sicherheitsgründen selbst keine Bluetooth-Tastatur emulieren dürfen, übernimmt ein winziger USB-Dongle (in jedem USB-Netzteil, PC oder Powerbank) die Echtzeit-Funkbrücke.</p>
+        <p data-en>Because Garmin bike computers cannot natively act as a Bluetooth HID keyboard/shifter, a tiny plug-and-play USB dongle (powered by any USB charger, power bank, or PC) serves as the real-time wireless bridge.</p>
+        <p data-ja>Garmin本体単体ではBluetoothキーボード／シフターとして振る舞えないため、小型USBドングル（USB充電器・モバイルバッテリー・PC給電で動作）がリアルタイム無線ブリッジの役割を担います。</p>
+      </div>
+
+      <!-- Hardware Requirement Box -->
+      <div class="hw-banner">
+        <div>
+          <div class="hw-banner-title">
+            <span class="hw-pill"><span data-de>BENÖTIGTE HARDWARE</span><span data-en>REQUIRED HARDWARE</span><span data-ja>必須ハードウェア</span></span>
+            <span>LILYGO® T-Dongle-S3 (ESP32-S3 • 0.96" ST7735 LCD)</span>
+          </div>
+          <p data-de>
+            Du benötigst einmalig genau diesen fertigen Standard-USB-Stick im Gehäuse (ca. <strong>15–22 €</strong>, kein Löten, kein Basteln). Einfach per Browser flashen und in ein beliebiges USB-Netzteil neben deinem Rollentrainer oder direkt in den PC stecken.
+          </p>
+          <p data-en>
+            You need one off-the-shelf <strong>LILYGO T-Dongle-S3</strong> USB stick (~<strong>$15–22</strong>, pre-assembled in ABS case—zero soldering). Flash it once in your browser, then plug it into any USB wall adapter near your trainer or straight into your PC/Mac.
+          </p>
+          <p data-ja>
+            市販のケース入りUSBスティック <strong>LILYGO T-Dongle-S3</strong>（約<strong>2,500〜3,500円</strong>・ハンダ付け不要）が1つ必要です。一度ブラウザから書き込めば、あとはトレーナー近くのUSB電源アダプタやPCに挿すだけで動作します。
+          </p>
+          <p class="hw-warn">
+            <span data-de>💡 <strong>Kauf-Tipp:</strong> Bitte die Variante <strong>„With 0.96 inch LCD“ (mit Farbdisplay)</strong> wählen, damit Status, Dual-Host-Icons &amp; QR-Code angezeigt werden.</span>
+            <span data-en>💡 <strong>Buying Tip:</strong> Make sure to select the <strong>"With 0.96 inch LCD"</strong> version so status icons, Dual-Host indicators &amp; QR code are displayed.</span>
+            <span data-ja>💡 <strong>購入時のご注意：</strong>ステータス表示やQRコード表示のため、必ず<strong>「0.96インチ液晶付き（With LCD）」</strong>モデルをお選びください。</span>
+          </p>
+        </div>
+
+        <div class="hw-links">
+          <a class="btn-hw lilygo" href="https://lilygo.cc/products/t-dongle-s3" target="_blank" rel="noopener">
+            <span>🌐 <span data-de>Offizielle LILYGO-Seite</span><span data-en>Official LILYGO Store</span><span data-ja>LILYGO 公式ストア</span></span>
+            <span>↗</span>
+          </a>
+          <a class="btn-hw" data-de href="https://www.amazon.de/s?k=LILYGO+T-Dongle-S3" target="_blank" rel="noopener">
+            <span>🛒 Bei Amazon.de suchen</span>
+            <span>↗</span>
+          </a>
+          <a class="btn-hw" data-en href="https://www.amazon.com/s?k=LILYGO+T-Dongle-S3" target="_blank" rel="noopener">
+            <span>🛒 Find on Amazon</span>
+            <span>↗</span>
+          </a>
+          <a class="btn-hw" data-ja href="https://www.amazon.co.jp/s?k=LILYGO+T-Dongle-S3" target="_blank" rel="noopener">
+            <span>🛒 Amazon.co.jp で探す</span>
+            <span>↗</span>
+          </a>
+        </div>
+      </div>
+
+      <div class="install-grid" id="install">
+        <!-- Step 1: ESP32 Web Flasher -->
+        <div class="install-box">
+          <span class="step-badge"><span data-de>SCHRITT 1 • ESP32-S3 DONGLE</span><span data-en>STEP 1 • ESP32-S3 DONGLE</span><span data-ja>STEP 1 • ESP32-S3 ドングル</span></span>
+          <h3 data-de>1-Klick Browser-Flasher (Chrome / Edge)</h3>
+          <h3 data-en>1-Click Browser Flasher (Chrome / Edge)</h3>
+          <h3 data-ja>ワンクリック・ブラウザ書き込み（Chrome / Edge）</h3>
+          <ol data-de>
+            <li>Kleine <code>BOOT</code>-Taste am LILYGO T-Dongle-S3 gedrückt halten, in USB einstecken und loslassen.</li>
+            <li>Unten auf <strong>Firmware installieren</strong> klicken und den USB-Port wählen.</li>
+            <li>Nach Abschluss (~20 Sek.) Dongle kurz abziehen und wieder einstecken – fertig!</li>
+          </ol>
+          <ol data-en>
+            <li>Hold the tiny <code>BOOT</code> button on the LILYGO T-Dongle-S3, plug into USB, then release.</li>
+            <li>Click <strong>Install Firmware</strong> below and select the serial USB port.</li>
+            <li>Once complete (~20 sec), unplug and replug the dongle—done!</li>
+          </ol>
+          <ol data-ja>
+            <li>LILYGO T-Dongle-S3 本体の小さな <code>BOOT</code> ボタンを押しながらUSBポートに差し込み、指を離します。</li>
+            <li>下の<strong>ファームウェアを書き込む</strong>ボタンをクリックし、USBシリアルポートを選択します。</li>
+            <li>書き込み完了後（約20秒）、ドングルを一度抜き差しすれば準備完了です！</li>
+          </ol>
+
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+            <esp-web-install-button manifest="./firmware-manifest.json">
+              <button slot="activate" class="btn btn-primary">
+                <span data-de>⚡ Firmware v2.1.3 jetzt flashen</span>
+                <span data-en>⚡ Install Firmware v2.1.3</span>
+                <span data-ja>⚡ ファームウェア v2.1.3 を書き込む</span>
+              </button>
+              <span slot="unsupported" style="color:var(--amber); font-size:0.85rem;">
+                <span data-de>Bitte in Google Chrome oder Microsoft Edge am PC/Mac öffnen (WebSerial).</span>
+                <span data-en>Please open in Google Chrome or Microsoft Edge on desktop (WebSerial).</span>
+                <span data-ja>PC/Mac版の Google Chrome または Microsoft Edge で開いてください（WebSerial対応）。</span>
+              </span>
+            </esp-web-install-button>
+
+            <a class="btn btn-secondary" style="padding:10px 14px; font-size:0.84rem;"
+               href="./firmware/EdgeBleKeyboard_v2.1.3_ESP32S3_0x0.bin" download>
+              <code>.bin</code> Download (0x0)
+            </a>
+          </div>
+        </div>
+
+        <!-- Step 2: Garmin PRG -->
+        <div class="install-box">
+          <span class="step-badge"><span data-de>SCHRITT 2 • GARMIN EDGE APP</span><span data-en>STEP 2 • GARMIN EDGE APP</span><span data-ja>STEP 2 • GARMIN EDGE アプリ</span></span>
+          <h3 data-de>Passende Garmin-App (<code>.prg</code>) kopieren</h3>
+          <h3 data-en>Copy Matching Garmin App (<code>.prg</code>)</h3>
+          <h3 data-ja>対応する Garmin アプリ（<code>.prg</code>）をコピー</h3>
+          <p style="color:var(--muted); font-size:0.9rem; margin-bottom:10px;" data-de>
+            Garmin Edge per USB anschließen und die passende Datei direkt in den Ordner <code>GARMIN/APPS/</code> legen:
+          </p>
+          <p style="color:var(--muted); font-size:0.9rem; margin-bottom:10px;" data-en>
+            Connect your Garmin Edge via USB and drop the matching file into <code>GARMIN/APPS/</code>:
+          </p>
+          <p style="color:var(--muted); font-size:0.9rem; margin-bottom:10px;" data-ja>
+            Garmin Edge をUSB接続し、お使いの機種に対応するファイルを <code>GARMIN/APPS/</code> フォルダへコピーします：
+          </p>
+
+          <div class="prg-grid">
+            <a class="prg-link" href="./firmware/GarminBleKeypad_v2.1.3_Edge840.prg" download>
+              <span>Edge 840 / Solar</span> <small>v2.1.3 ↓</small>
+            </a>
+            <a class="prg-link" href="./firmware/GarminBleKeypad_v2.1.3_Edge850.prg" download>
+              <span>Edge 850</span> <small>v2.1.3 ↓</small>
+            </a>
+            <a class="prg-link" href="./firmware/GarminBleKeypad_v2.1.3_Edge1040.prg" download>
+              <span>Edge 1040 / Solar</span> <small>v2.1.3 ↓</small>
+            </a>
+            <a class="prg-link" href="./firmware/GarminBleKeypad_v2.1.3_Edge1050.prg" download>
+              <span>Edge 1050</span> <small>v2.1.3 ↓</small>
+            </a>
+            <a class="prg-link" style="grid-column: span 2;" href="./firmware/GarminBleKeypad_v2.1.3_Edge1060.prg" download>
+              <span>Edge 1060</span> <small>v2.1.3 ↓</small>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LICENSE / POLAR.SH UNLOCK SECTION -->
+    <section id="unlock">
+      <div class="unlock-card">
+        <div>
+          <div class="pill" style="margin-bottom:10px;">Try &amp; Buy • Fair One-Time License</div>
+          <h2 style="font-size:1.65rem; margin-bottom:10px;">
+            <span data-de>Erst in Ruhe testen – danach lebenslang freischalten</span>
+            <span data-en>Try First on Your Trainer — Unlock Forever</span>
+            <span data-ja>まずはじっくりお試し — 買い切りで永久アンロック</span>
+          </h2>
+          <p style="color:var(--muted); font-size:0.95rem; margin-bottom:12px;" data-de>
+            Kein Abo! Teste alle Funktionen ausgiebig auf deiner Rolle. Wenn du den QR-Code auf deinem Garmin Edge oder Dongle scannst, wird deine Hardware-ID rechts automatisch eingetragen. Im Checkout (über <strong>Polar.sh</strong>) werden auch <strong>Promo- &amp; Rabattcodes</strong> unterstützt.
+          </p>
+          <p style="color:var(--muted); font-size:0.95rem; margin-bottom:12px;" data-en>
+            Zero subscriptions! Test every feature thoroughly on your indoor trainer. Scanning the QR code on your Garmin Edge or dongle pre-fills your hardware ID automatically. Promo &amp; discount codes are supported directly at checkout via <strong>Polar.sh</strong>.
+          </p>
+          <p style="color:var(--muted); font-size:0.95rem; margin-bottom:12px;" data-ja>
+            サブスクリプション（月額課金）は一切ありません。ローラー台ですべての機能を納得いくまでお試しいただけます。Garmin Edge またはドングル画面のQRコードを読み取ると、右側の欄にハードウェアIDが自動入力されます（<strong>Polar.sh</strong> 決済画面にてプロモコードにも対応）。
+          </p>
+        </div>
+
+        <div class="unlock-form">
+          <label for="chip-id-input">
+            <span data-de>Dongle Hardware-ID (automatisch aus QR-Scan):</span>
+            <span data-en>Dongle Hardware ID (auto-filled from QR scan):</span>
+            <span data-ja>ドングル ハードウェアID（QRスキャンで自動入力）：</span>
+          </label>
+          <input type="text" id="chip-id-input" placeholder="A1B2C3D4E5F6" maxlength="20">
+          <button class="btn btn-primary" style="width:100%;" onclick="openPolarCheckout()">
+            <span data-de>🔓 Lizenz &amp; Promo-Code via Polar.sh öffnen</span>
+            <span data-en>🔓 Open License &amp; Promo Checkout (Polar.sh)</span>
+            <span data-ja>🔓 ライセンス購入・プロモコード入力 (Polar.sh)</span>
+          </button>
+          <div class="unlock-note" id="unlock-status">
+            <span data-de>Sichere Abwicklung inkl. Apple Pay, PayPal, Kreditkarte &amp; Promo-Codes.</span>
+            <span data-en>Secure checkout incl. Apple Pay, PayPal, Card &amp; Promo Codes.</span>
+            <span data-ja>Apple Pay・PayPal・各種クレジットカード・プロモコード対応の安全な決済。</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PDF DOCUMENTATION -->
+    <section id="docs">
+      <div class="sec-head">
+        <h2>
+          <span data-de>Dokumentation &amp; PDF-Handbücher</span>
+          <span data-en>Documentation &amp; PDF Guides</span>
+          <span data-ja>ドキュメント＆PDFマニュアル</span>
+        </h2>
+        <p data-de>Alle Anleitungen zweisprachig auf Stand v2.1.3 zum direkten Nachlesen oder Ausdrucken.</p>
+        <p data-en>Complete bilingual documentation suite updated for v2.1.3.</p>
+        <p data-ja>v2.1.3 対応の詳細マニュアル（英語版・ドイツ語版PDF）をご覧いただけます。</p>
+      </div>
+
+      <div class="docs-grid">
+        <div class="doc-item">
+          <div>
+            <strong data-de>Benutzerhandbuch (User Guide)</strong>
+            <strong data-en>End-User Guide</strong>
+            <strong data-ja>ユーザーガイド（取扱説明書）</strong>
+            <span data-de>Bedienung, Virtual Shifter, Farbschemata &amp; Praxistipps</span>
+            <span data-en>Controls, Virtual Shifter, Color Themes &amp; Troubleshooting</span>
+            <span data-ja>基本操作・バーチャル変速・カラーテーマ・トラブルシューティング</span>
+          </div>
+          <div class="doc-btns">
+            <a class="doc-pill" href="./pdfs/Edge_GearLink_User_Guide_DE.pdf" target="_blank">DE PDF</a>
+            <a class="doc-pill" href="./pdfs/Edge_GearLink_User_Guide_EN.pdf" target="_blank">EN PDF</a>
+          </div>
+        </div>
+
+        <div class="doc-item">
+          <div>
+            <strong data-de>Installation ohne IDE</strong>
+            <strong data-en>No-IDE Installation Guide</strong>
+            <strong data-ja>かんたん導入ガイド（IDE不要）</strong>
+            <span data-de>Schritt-für-Schritt-Anleitung für Browser-Flash &amp; USB</span>
+            <span data-en>Step-by-step browser flashing &amp; Garmin USB setup</span>
+            <span data-ja>ブラウザ書き込み＆Garmin USBセットアップ手順</span>
+          </div>
+          <div class="doc-btns">
+            <a class="doc-pill" href="./pdfs/Edge_GearLink_Installation_DE.pdf" target="_blank">DE PDF</a>
+            <a class="doc-pill" href="./pdfs/Edge_GearLink_Installation_EN.pdf" target="_blank">EN PDF</a>
+          </div>
+        </div>
+
+        <div class="doc-item">
+          <div>
+            <strong data-de>Release Notes &amp; Chronik</strong>
+            <strong data-en>Release Notes &amp; Changelog</strong>
+            <strong data-ja>リリースノート＆更新履歴</strong>
+            <span data-de>Alle Neuerungen von v0.9 bis v2.1.3 auf einer Seite</span>
+            <span data-en>Complete version history from v0.9 through v2.1.3</span>
+            <span data-ja>v0.9 から最新 v2.1.3 までの全アップデート記録</span>
+          </div>
+          <div class="doc-btns">
+            <a class="doc-pill" href="./pdfs/Edge_GearLink_Release_Notes_DE.pdf" target="_blank">DE PDF</a>
+            <a class="doc-pill" href="./pdfs/Edge_GearLink_Release_Notes_EN.pdf" target="_blank">EN PDF</a>
+          </div>
+        </div>
+
+        <div class="doc-item">
+          <div>
+            <strong data-de>Latenz- &amp; Echtzeit-Architektur</strong>
+            <strong data-en>Latency &amp; Performance Whitepaper</strong>
+            <strong data-ja>低遅延・リアルタイム通信ホワイトペーパー</strong>
+            <span data-de>Technischer Deep-Dive zur 15–35 ms BLE-Engine</span>
+            <span data-en>Technical overview of the 15–35 ms real-time BLE pipeline</span>
+            <span data-ja>15–35 ms BLE通信エンジンの技術解説</span>
+          </div>
+          <div class="doc-btns">
+            <a class="doc-pill" href="./pdfs/Edge_GearLink_Latency_Whitepaper_DE.pdf" target="_blank">DE PDF</a>
+            <a class="doc-pill" href="./pdfs/Edge_GearLink_Latency_Whitepaper_EN.pdf" target="_blank">EN PDF</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <footer>
+    <div class="container">
+      <strong>Edge GearLink (Indoor Cycling Bridge)</strong> • v2.1.3 • Created by Peter Hütter<br>
+      <span data-de>Unabhängiges Zubehörprojekt – steht in keiner geschäftlichen Verbindung zu Garmin, Zwift, ROUVY oder MyWhoosh.</span>
+      <span data-en>Independent cycling accessory project — not affiliated with Garmin, Zwift, ROUVY, or MyWhoosh.</span>
+      <span data-ja>本プロジェクトは独立したサイクリングアクセサリーであり、Garmin、Zwift、ROUVY、MyWhoosh とは提携関係にありません。</span>
+    </div>
+  </footer>
+
+  <script>
+    // === Hier später deinen Polar-Sandbox- oder Live-Checkout-Link eintragen! ===
+    const POLAR_CHECKOUT_URL = ""; // z. B. "https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_.../redirect"
+
+    const SCREENS = {
+      cockpit:    { sim: "./assets/sim_cockpit_shifter.png", dongle: "./assets/dongle_splash_shifter.png" },
+      colorblind: { sim: "./assets/sim_colorblind.png",      dongle: "./assets/dongle_splash_shifter.png" },
+      firehorse:  { sim: "./assets/sim_firehorse.png",       dongle: "./assets/dongle_splash_shifter.png" },
+      junkichi:   { sim: "./assets/sim_junkichi.png",        dongle: "./assets/dongle_splash_shifter.png" },
+      qr:         { sim: "./assets/sim_info_qr.png",         dongle: "./assets/dongle_splash_std.png" }
+    };
+
+    let userManuallyPickedScreen = false;
+
+    function showScreen(key, btnEl, isAuto) {
+      const cfg = SCREENS[key];
+      if (!cfg) return;
+      if (!isAuto) userManuallyPickedScreen = true;
+      document.getElementById("sim-preview").src = cfg.sim;
+      document.getElementById("dongle-preview").src = cfg.dongle;
+      document.querySelectorAll(".theme-tab").forEach(b => b.classList.remove("active"));
+      const targetBtn = btnEl || document.getElementById("tab-" + key);
+      if (targetBtn) targetBtn.classList.add("active");
+    }
+
+    function setLang(lang) {
+      const normalized = (lang === "ja" || lang === "jp") ? "ja" : (lang === "de" ? "de" : "en");
+      document.body.setAttribute("data-lang", normalized);
+      document.documentElement.setAttribute("lang", normalized);
+      document.getElementById("btn-de").classList.toggle("active", normalized === "de");
+      document.getElementById("btn-en").classList.toggle("active", normalized === "en");
+      document.getElementById("btn-ja").classList.toggle("active", normalized === "ja");
+
+      // Easter Egg: Switching to Japanese automatically showcases the "Junkichi" signature theme!
+      if (normalized === "ja" && !userManuallyPickedScreen) {
+        showScreen("junkichi", document.getElementById("tab-junkichi"), true);
+      } else if (normalized !== "ja" && !userManuallyPickedScreen) {
+        showScreen("cockpit", document.getElementById("tab-cockpit"), true);
+      }
+    }
+
+    function openPolarCheckout() {
+      const chipId = (document.getElementById("chip-id-input").value || "").trim().toUpperCase();
+      const curLang = document.body.getAttribute("data-lang");
+      if (!POLAR_CHECKOUT_URL) {
+        const msg = curLang === "de"
+          ? "Polar.sh-Checkout wird in Kürze verknüpft! (Trage deinen Polar-Sandbox-Link in POLAR_CHECKOUT_URL in docs/index.html ein.)"
+          : curLang === "ja"
+            ? "Polar.sh 決済リンクは近日公開予定です！（docs/index.html の POLAR_CHECKOUT_URL にリンクを設定してください）"
+            : "Polar.sh checkout link coming soon! (Set POLAR_CHECKOUT_URL inside docs/index.html.)";
+        alert(msg);
+        return;
+      }
+      const sep = POLAR_CHECKOUT_URL.includes("?") ? "&" : "?";
+      const url = chipId
+        ? `${POLAR_CHECKOUT_URL}${sep}metadata[chip_id]=${encodeURIComponent(chipId)}`
+        : POLAR_CHECKOUT_URL;
+      window.open(url, "_blank", "noopener");
+    }
+
+    // Auto-detect URL ?lang=ja / browser language & prefill ?id=... from QR code scan!
+    (function init() {
+      const params = new URLSearchParams(window.location.search);
+      const urlLang = (params.get("lang") || "").toLowerCase();
+      const navLang = (navigator.language || "en").toLowerCase();
+
+      if (urlLang === "ja" || urlLang === "jp" || urlLang === "de" || urlLang === "en") {
+        setLang(urlLang);
+      } else if (navLang.startsWith("ja")) {
+        setLang("ja");
+      } else if (navLang.startsWith("de")) {
+        setLang("de");
+      } else {
+        setLang("en");
+      }
+
+      // Optional explicit ?theme=junkichi / ?theme=firehorse override
+      const urlTheme = (params.get("theme") || "").toLowerCase();
+      if (SCREENS[urlTheme]) {
+        showScreen(urlTheme, document.getElementById("tab-" + urlTheme), false);
+      }
+
+      const scannedId = params.get("id") || params.get("chip");
+      if (scannedId) {
+        const input = document.getElementById("chip-id-input");
+        input.value = scannedId.trim().toUpperCase();
+        document.getElementById("unlock").scrollIntoView({ behavior: "smooth" });
+      }
+    })();
+  </script>
+</body>
+</html>

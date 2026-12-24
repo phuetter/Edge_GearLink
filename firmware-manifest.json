@@ -1,0 +1,16 @@
+{
+  "name": "Edge GearLink — BLE Bridge & Virtual Shifter",
+  "version": "2.1.3",
+  "new_install_prompt_erase": false,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "parts": [
+        {
+          "path": "./firmware/EdgeBleKeyboard_v2.1.3_ESP32S3_0x0.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}
