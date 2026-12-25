@@ -1057,7 +1057,7 @@
               <span data-en>Fair Try &amp; Buy • 10 × 30-Min Sessions Free (starts on 1st key press)</span>
               <span data-ja>無料トライアル • 30分×10セッション無料（初回ボタン操作から計測）</span>
             </span>
-            <span class="pill" style="background:rgba(245,158,11,0.14); border-color:rgba(245,158,11,0.4); color:#fbbf24;">
+            <span id="polar-mode-pill" class="pill" style="background:rgba(245,158,11,0.14); border-color:rgba(245,158,11,0.4); color:#fbbf24;">
               <span data-de>Polar.sh Checkout: Coming Soon</span>
               <span data-en>Polar.sh Checkout: Coming Soon</span>
               <span data-ja>Polar.sh ストア：近日公開</span>
@@ -1079,7 +1079,7 @@
           </p>
 
           <div style="display:flex; flex-wrap:wrap; gap:10px;">
-            <button class="btn btn-primary" style="padding:10px 16px; font-size:0.88rem;" onclick="openPolarCheckout()">
+            <button id="polar-cta-btn" class="btn btn-primary" style="padding:10px 16px; font-size:0.88rem;" onclick="openPolarCheckout()">
               🚀 <span data-de>Interesse &amp; Early-Bird-Lizenz anfragen</span><span data-en>Register Interest &amp; Request Early-Bird</span><span data-ja>先行特典（Early-Bird）を申し込む</span>
             </button>
             <button class="btn btn-secondary" style="padding:10px 14px; font-size:0.84rem;" onclick="openGithubIssue('feedback')">
@@ -1208,8 +1208,11 @@
   </footer>
 
   <script>
-    // === Hier später deinen Polar-Sandbox- oder Live-Checkout-Link eintragen! ===
-    const POLAR_CHECKOUT_URL = ""; // z. B. "https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_.../redirect"
+    // === Polar.sh Checkout (Sandbox via ?sandbox=1 geschuetzt + Live spaeter fuer alle) & Cloudflare Lizenz-Worker ===
+    const POLAR_LIVE_URL     = ""; // Spaeter Live-Checkout-Link hier eintragen -> schaltet Kauf fuer alle Besucher frei!
+    const POLAR_SANDBOX_URL  = "https://sandbox-api.polar.sh/v1/checkout-links/polar_cl_GBD7SZ8yP4b0c0Hn5n5wiVgW2Di6dqw1Ybfq03HB68D/redirect";
+    const LICENSE_WORKER_URL = "https://edge-gearlink-license.gh4yb9kn4p.workers.dev";
+    let isSandboxSession     = false;
 
     const SCREENS = {
       cockpit:      { sim: "./assets/sim_cockpit_shifter.png", dongle: "./assets/dongle_splash_shifter.png" },
@@ -1286,18 +1289,80 @@
       window.open(url, "_blank", "noopener");
     }
 
+    function getActivePolarCheckoutUrl() {
+      if (POLAR_LIVE_URL) return POLAR_LIVE_URL;
+      if (isSandboxSession && POLAR_SANDBOX_URL) return POLAR_SANDBOX_URL;
+      return "";
+    }
+
     function openPolarCheckout() {
-      const chipId = (document.getElementById("chip-id-input").value || "").trim().toUpperCase();
-      // Until POLAR_CHECKOUT_URL is live, route directly into the pre-filled Early-Bird GitHub Issue!
-      if (!POLAR_CHECKOUT_URL) {
+      const activeUrl = getActivePolarCheckoutUrl();
+      if (!activeUrl) {
         openGithubIssue("interest");
         return;
       }
-      const sep = POLAR_CHECKOUT_URL.includes("?") ? "&" : "?";
-      const url = chipId
-        ? `${POLAR_CHECKOUT_URL}${sep}metadata[chip_id]=${encodeURIComponent(chipId)}`
-        : POLAR_CHECKOUT_URL;
-      window.open(url, "_blank", "noopener");
+
+      const curLang = document.body.getAttribute("data-lang");
+      const statusEl = document.getElementById("unlock-status");
+      const rawInput = (document.getElementById("chip-id-input").value || "").trim();
+      const cleanHex = rawInput.replace(/[^0-9A-Fa-f]/g, "").toUpperCase();
+
+      if (cleanHex.length !== 12) {
+        document.getElementById("chip-id-input").focus();
+        statusEl.innerHTML = curLang === "de"
+          ? "<span style='color:#fbbf24;font-weight:700;'>⚠️ Bitte zuerst rechts deine 12-stellige Dongle Hardware-ID eintragen (oder per „USB auslesen“ holen)!</span>"
+          : "<span style='color:#fbbf24;font-weight:700;'>⚠️ Please enter your 12-character Dongle Hardware ID on the right first (or click 'Read via USB')!</span>";
+        return;
+      }
+
+      const sep = activeUrl.includes("?") ? "&" : "?";
+      const url = `${activeUrl}${sep}custom_field_data.dongle_id=${encodeURIComponent(cleanHex)}&reference_id=${encodeURIComponent(cleanHex)}&theme=dark`;
+      window.location.href = url;
+    }
+
+    async function claimLicenseFromCheckout(checkoutId) {
+      const curLang = document.body.getAttribute("data-lang");
+      const statusEl = document.getElementById("unlock-status");
+      const keyInput = document.getElementById("license-key-input");
+      const idInput  = document.getElementById("chip-id-input");
+
+      statusEl.innerHTML = curLang === "de"
+        ? "<span style='color:#38bdf8;font-weight:700;'>⏳ Prüfe Polar.sh-Zahlung &amp; erzeuge deinen PRO-Lizenzcode...</span>"
+        : "<span style='color:#38bdf8;font-weight:700;'>⏳ Verifying Polar.sh payment &amp; generating your PRO license key...</span>";
+
+      for (let attempt = 0; attempt < 5; attempt++) {
+        try {
+          const resp = await fetch(`${LICENSE_WORKER_URL}/?checkout_id=${encodeURIComponent(checkoutId)}`);
+          const data = await resp.json();
+
+          if (data && data.ok && data.license_key) {
+            if (data.dongle_id) idInput.value = data.dongle_id;
+            keyInput.value = data.license_key;
+            keyInput.style.borderColor = "#22c55e";
+            keyInput.style.boxShadow = "0 0 12px rgba(34,197,94,0.35)";
+
+            statusEl.innerHTML = curLang === "de"
+              ? `<span style='color:#4ade80;font-weight:700;'>✅ Zahlung bestätigt! Dein PRO-Lizenzcode <code>${data.license_key}</code> für Dongle <code>${data.dongle_id}</code> ist eingetragen – klicke jetzt oben auf „Dongle jetzt per USB freischalten“ (oder kopiere ihn in die Garmin Connect IQ App)!</span>`
+              : `<span style='color:#4ade80;font-weight:700;'>✅ Payment verified! Your PRO key <code>${data.license_key}</code> for dongle <code>${data.dongle_id}</code> is filled in—click 'Unlock Dongle via USB Now' above (or paste it into the Garmin Connect IQ app)!</span>`;
+            return;
+          }
+
+          if (data && data.pending && attempt < 4) {
+            await new Promise(r => setTimeout(r, 1500));
+            continue;
+          }
+
+          const errDetail = (data && data.error) ? data.error : "verification_failed";
+          statusEl.innerHTML = `<span style='color:#f87171;font-weight:700;'>⚠️ Lizenz-Abruf fehlgeschlagen (${errDetail}). Bitte prüfe, ob im Checkout eine gültige 12-stellige Hex-ID angegeben wurde.</span>`;
+          return;
+        } catch (err) {
+          if (attempt < 4) {
+            await new Promise(r => setTimeout(r, 1500));
+            continue;
+          }
+          statusEl.innerHTML = "<span style='color:#f87171;font-weight:700;'>⚠️ Lizenz-Server momentan nicht erreichbar. Bitte Seite neu laden.</span>";
+        }
+      }
     }
 
     // === WebSerial 1-Klick USB Auslesen & Freischalten (Weg B direkt im Browser!) ===
@@ -1431,6 +1496,30 @@
         const input = document.getElementById("chip-id-input");
         input.value = scannedId.trim().toUpperCase();
         document.getElementById("unlock").scrollIntoView({ behavior: "smooth" });
+      }
+
+      const checkoutId = params.get("checkout_id");
+      const sandboxFlag = params.get("sandbox");
+      if (sandboxFlag === "1" || sandboxFlag === "true" || checkoutId || POLAR_LIVE_URL) {
+        isSandboxSession = !POLAR_LIVE_URL;
+        const pillEl = document.getElementById("polar-mode-pill");
+        const ctaBtn = document.getElementById("polar-cta-btn");
+        if (isSandboxSession && pillEl && ctaBtn) {
+          pillEl.innerHTML = "🧪 Polar.sh Sandbox Test-Modus aktiv";
+          pillEl.style.borderColor = "#38bdf8";
+          pillEl.style.color = "#38bdf8";
+          ctaBtn.innerHTML = "💳 Polar.sh Sandbox-Checkout starten";
+        } else if (POLAR_LIVE_URL && pillEl && ctaBtn) {
+          pillEl.innerHTML = "✓ Polar.sh Lifetime Checkout";
+          ctaBtn.innerHTML = "💳 PRO-Lizenz kaufen / Promo-Code einlösen";
+        }
+        if (sandboxFlag === "1" || checkoutId) {
+          document.getElementById("unlock").scrollIntoView({ behavior: "smooth" });
+        }
+      }
+
+      if (checkoutId) {
+        claimLicenseFromCheckout(checkoutId);
       }
     })();
   </script>
