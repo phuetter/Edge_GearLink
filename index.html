@@ -649,12 +649,169 @@
     }
     .doc-pill:hover { background: var(--cyan); color: #08101d; }
 
+    /* FAQ Accordion */
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .faq-item {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 20px;
+    }
+    .faq-item summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: #fff;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after {
+      content: "+";
+      color: var(--cyan);
+      font-size: 1.25rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .faq-item[open] summary::after { content: "−"; }
+    .faq-item p {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.6;
+    }
+
+    /* Checkout Trust Note */
+    .mor-trust-box {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: rgba(56, 189, 248, 0.07);
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 0.81rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+    .mor-trust-box strong { color: #f8fafc; }
+
     footer {
       border-top: 1px solid var(--border);
       padding: 28px 0 40px;
       text-align: center;
       color: var(--muted);
       font-size: 0.84rem;
+    }
+    .footer-legal-links {
+      margin-top: 12px;
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 18px;
+    }
+    .footer-legal-links button {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .footer-legal-links button:hover { color: #fff; }
+
+    /* Legal Modal */
+    .legal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(5, 8, 15, 0.82);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .legal-backdrop.open { display: flex; }
+    .legal-modal {
+      background: #0f1626;
+      border: 1px solid var(--border-accent);
+      border-radius: 18px;
+      max-width: 780px;
+      width: 100%;
+      max-height: 86vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 28px 70px rgba(0, 0, 0, 0.8);
+      overflow: hidden;
+    }
+    .legal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      background: #0b101b;
+    }
+    .legal-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .legal-tab {
+      background: #162033;
+      border: 1px solid var(--border-accent);
+      color: #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .legal-tab.active {
+      background: var(--brand-red);
+      border-color: var(--brand-red);
+      color: #fff;
+    }
+    .legal-close {
+      background: transparent;
+      border: 1px solid var(--border-accent);
+      color: #cbd5e1;
+      border-radius: 8px;
+      width: 32px;
+      height: 32px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    .legal-close:hover { color: #fff; border-color: #fff; }
+    .legal-body {
+      padding: 22px 26px;
+      overflow-y: auto;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+      line-height: 1.65;
+    }
+    .legal-body h3 { color: #fff; font-size: 1.12rem; margin: 0 0 10px; }
+    .legal-body h4 { color: #f1f5f9; font-size: 0.95rem; margin: 18px 0 6px; }
+    .legal-body p, .legal-body ul { margin-bottom: 10px; }
+    .legal-body ul { padding-left: 20px; }
+    .legal-pane { display: none; }
+    .legal-pane.active { display: block; }
+    .imprint-canvas-wrap {
+      background: #0b101b;
+      border: 1px solid var(--border-accent);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 10px 0 14px;
     }
 
     code {
@@ -1086,6 +1243,12 @@
               💬 <span data-de>Wunsch / Feedback auf GitHub</span><span data-en>Submit Idea / Feedback</span><span data-ja>機能リクエスト・ご感想</span>
             </button>
           </div>
+
+          <div class="mor-trust-box">
+            <span data-de>🛡️ <strong>Sicherer Kauf &amp; sofortige Lizenzierung:</strong> Die Zahlungsabwicklung, Rechnungsstellung und Steuerabwicklung erfolgen sicher über unseren offiziellen Vertriebspartner <strong>Polar.sh</strong> (<em>Merchant of Record</em>). Direkt nach Abschluss wird dein persönlicher Lizenzschlüssel sofort hier im Browser angezeigt, und Polar sendet dir deine Rechnung automatisch per E-Mail.</span>
+            <span data-en>🛡️ <strong>Secure Checkout &amp; Instant Licensing:</strong> Payment processing, invoicing, and global tax compliance are handled securely by our official reseller <strong>Polar.sh</strong> (<em>Merchant of Record</em>). Right after checkout, your lifetime license key appears immediately here in the browser, and Polar automatically emails your invoice.</span>
+            <span data-ja>🛡️ <strong>安全な決済と即時ライセンス発行：</strong>決済・請求書発行・税務処理は公式販売パートナー <strong>Polar.sh</strong>（Merchant of Record）が安全に代行します。決済完了後すぐにこの画面でライセンスキーが発行され、領収書がメールで届きます。</span>
+          </div>
         </div>
 
         <div class="unlock-form">
@@ -1196,17 +1359,209 @@
       </div>
     </section>
 
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="sec-head">
+        <h2>
+          <span data-de>Häufige Fragen (FAQ)</span>
+          <span data-en>Frequently Asked Questions (FAQ)</span>
+          <span data-ja>よくあるご質問（FAQ）</span>
+        </h2>
+      </div>
+
+      <div class="faq-list">
+        <details class="faq-item">
+          <summary>
+            <span data-de>Wie funktioniert die Bezahlung und Rechnungsstellung (auch für Unternehmen)?</span>
+            <span data-en>How do payment, invoicing, and VAT work?</span>
+            <span data-ja>支払い方法や領収書（インボイス）の発行はどうなりますか？</span>
+          </summary>
+          <p data-de>Wir nutzen <strong>Polar.sh</strong> als unseren offiziellen Wiederverkäufer (<em>Merchant of Record</em>). Du kannst bequem per Kreditkarte, Apple Pay, Google Pay oder weiteren lokalen Zahlungsmethoden bezahlen. Nach dem Kauf stellt dir Polar automatisch eine ordnungsgemäße Rechnung per E-Mail aus. Wenn du als Unternehmen kaufst, kannst du im Checkout-Fenster deine Umsatzsteuer-ID (<em>VAT ID</em>) angeben, um die Steuerbefreiung (<em>Reverse-Charge-Verfahren</em>) direkt anzuwenden.</p>
+          <p data-en>We use <strong>Polar.sh</strong> as our official reseller (<em>Merchant of Record</em>). You can pay securely via credit card, Apple Pay, Google Pay, and local payment methods. Polar automatically issues a compliant tax invoice after purchase. Business customers can enter their VAT ID directly during checkout to apply reverse-charge VAT exemption automatically.</p>
+          <p data-ja>公式リセラー（<em>Merchant of Record</em>）である <strong>Polar.sh</strong> を通じて、クレジットカード・Apple Pay・Google Pay 等で安全にお支払いいただけます。購入後にはPolarから正式な領収書（請求書）が自動発行されます。</p>
+        </details>
+
+        <details class="faq-item">
+          <summary>
+            <span data-de>Gibt es ein Abo oder laufende Kosten? Wie funktioniert das Widerrufsrecht?</span>
+            <span data-en>Is there a subscription? What is the refund / withdrawal policy?</span>
+            <span data-ja>サブスクリプション（月額課金）ですか？体験版はありますか？</span>
+          </summary>
+          <p data-de><strong>Kein Abo!</strong> Du testest alle PRO-Funktionen volle <strong>10 Sessions à 30 Minuten kostenlos</strong> (gezählt erst ab dem 1. Tastendruck) auf deinem eigenen Setup. Die PRO-Freischaltung ist ein <strong>einmaliger Kauf</strong>, der dauerhaft im Speicher deines ESP32-S3-Dongles hinterlegt wird. Da der 12-stellige Lizenzschlüssel unmittelbar beim Kauf individuell für deine Hardware-ID berechnet und ausgeliefert wird, erlischt das gesetzliche Widerrufsrecht mit Bereitstellung des digitalen Schlüssels (§ 356 Abs. 5 BGB) – nutze daher vorab in Ruhe die kostenlosen 10 Test-Ausfahrten.</p>
+          <p data-en><strong>Zero subscriptions!</strong> You can test every PRO feature for <strong>10 full 30-minute sessions free of charge</strong> on your own setup before buying. The PRO unlock is a one-time lifetime license bound to your ESP32-S3 dongle's hardware ID. Because your digital license key is cryptographically generated and delivered immediately upon checkout, statutory right of withdrawal expires upon key delivery.</p>
+          <p data-ja><strong>サブスクリプションは一切ありません。</strong>まずはご自身の環境で <strong>30分×10セッションの無料トライアル</strong>をお試しいただけます。PROライセンスはドングルのハードウェアIDに紐づく1回限りの買い切り（永久ライセンス）です。</p>
+        </details>
+      </div>
+    </section>
+
   </div>
 
   <footer>
     <div class="container">
-      <strong>Edge GearLink (Indoor Cycling Bridge)</strong> • v2.2.0 • Created by Peter Hütter<br>
-      <span data-de>Unabhängiges Zubehörprojekt – steht in keiner geschäftlichen Verbindung zu Garmin, Zwift, ROUVY oder MyWhoosh.</span>
-      <span data-en>Independent cycling accessory project — not affiliated with Garmin, Zwift, ROUVY, or MyWhoosh.</span>
-      <span data-ja>本プロジェクトは独立したサイクリングアクセサリーであり、Garmin、Zwift、ROUVY、MyWhoosh とは提携関係にありません。</span>
+      <strong>Edge GearLink (Indoor Cycling Bridge)</strong> • v2.2.0 • Created by Peter Hütter (GearLinkLab)<br>
+      <span data-de>Unabhängiges Zubehörprojekt – steht in keiner geschäftlichen Verbindung zu Garmin, Zwift, ROUVY, MyWhoosh oder LILYGO. Nur für stationäres Indoor-Training bestimmt.</span>
+      <span data-en>Independent cycling accessory project — not affiliated with Garmin, Zwift, ROUVY, MyWhoosh, or LILYGO. Intended strictly for stationary indoor training.</span>
+      <span data-ja>本プロジェクトは独立したインドアサイクリング用アクセサリーであり、Garmin、Zwift、ROUVY、MyWhoosh、LILYGO とは提携関係にありません（屋内トレーナー専用）。</span>
+
+      <div class="footer-legal-links" data-nosnippet>
+        <button type="button" onclick="openLegalModal('imprint')">
+          <span data-de>Impressum</span><span data-en>Legal Notice (Impressum)</span><span data-ja>運営者情報 (Impressum)</span>
+        </button>
+        <button type="button" onclick="openLegalModal('privacy')">
+          <span data-de>Datenschutzerklärung</span><span data-en>Privacy Policy</span><span data-ja>プライバシーポリシー</span>
+        </button>
+        <button type="button" onclick="openLegalModal('terms')">
+          <span data-de>AGB, Widerruf &amp; Haftungsausschluss</span><span data-en>Terms, Refund Policy &amp; Disclaimer</span><span data-ja>利用規約・免責事項</span>
+        </button>
+      </div>
     </div>
   </footer>
 
+  <!-- Legal Modal (Impressum / Datenschutz / AGB & Haftungsausschluss) -->
+  <div id="legal-backdrop" class="legal-backdrop" data-nosnippet onclick="if(event.target===this)closeLegalModal()">
+    <div class="legal-modal" role="dialog" aria-modal="true" aria-label="Legal Information">
+      <div class="legal-head">
+        <div class="legal-tabs">
+          <button type="button" class="legal-tab active" id="ltab-imprint" onclick="switchLegalTab('imprint')">
+            <span data-de>Impressum</span><span data-en>Impressum</span><span data-ja>Impressum</span>
+          </button>
+          <button type="button" class="legal-tab" id="ltab-privacy" onclick="switchLegalTab('privacy')">
+            <span data-de>Datenschutz</span><span data-en>Privacy Policy</span><span data-ja>Privacy</span>
+          </button>
+          <button type="button" class="legal-tab" id="ltab-terms" onclick="switchLegalTab('terms')">
+            <span data-de>AGB, Widerruf &amp; Haftung</span><span data-en>Terms &amp; Disclaimer</span><span data-ja>Terms &amp; Disclaimer</span>
+          </button>
+        </div>
+        <button type="button" class="legal-close" onclick="closeLegalModal()" title="Close">✕</button>
+      </div>
+
+      <div class="legal-body">
+        <!-- PANE 1: IMPRESSUM -->
+        <div id="lpane-imprint" class="legal-pane active">
+          <div data-de>
+            <h3>Impressum (Angaben gemäß § 5 DDG)</h3>
+            <p>Verantwortlich für den Inhalt dieser Website und die Software <em>Edge GearLink</em>:</p>
+            <div class="imprint-canvas-wrap">
+              <canvas id="imprint-canvas-de" width="560" height="110" style="max-width:100%; height:auto; display:block;"></canvas>
+            </div>
+            <h4>Schnelle elektronische Kontaktaufnahme</h4>
+            <ul>
+              <li><strong>E-Mail:</strong> siehe Kontaktkasten oben (Antwort in der Regel innerhalb von 24–48 Stunden)</li>
+              <li><strong>Direktes Online-Support- &amp; Anfrageformular:</strong> <a href="https://github.com/phuetter/Edge_GearLink/issues/new" target="_blank" rel="noopener" style="color:var(--cyan);">GitHub Support- &amp; Kontaktkanal öffnen ↗</a></li>
+            </ul>
+            <p style="font-size:0.8rem; color:var(--muted);">Hinweis zur Online-Streitbeilegung / Verbraucherschlichtung (§ 36 VSBG): Wir sind weder verpflichtet noch bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
+          </div>
+          <div data-en>
+            <h3>Legal Notice (Impressum pursuant to § 5 DDG)</h3>
+            <p>Provider and person responsible for <em>Edge GearLink</em>:</p>
+            <div class="imprint-canvas-wrap">
+              <canvas id="imprint-canvas-en" width="560" height="110" style="max-width:100%; height:auto; display:block;"></canvas>
+            </div>
+            <h4>Electronic Contact Channels</h4>
+            <ul>
+              <li><strong>Email:</strong> see contact box above (typical response time within 24–48 hours)</li>
+              <li><strong>Direct Online Support &amp; Inquiry Tracker:</strong> <a href="https://github.com/phuetter/Edge_GearLink/issues/new" target="_blank" rel="noopener" style="color:var(--cyan);">Open GitHub Support Ticket ↗</a></li>
+            </ul>
+            <p style="font-size:0.8rem; color:var(--muted);">Consumer dispute resolution (§ 36 VSBG): We are neither obligated nor willing to participate in dispute resolution proceedings before a consumer arbitration board.</p>
+          </div>
+          <div data-ja>
+            <h3>運営者情報（ドイツデジタルサービス法 § 5 DDG に基づく表記）</h3>
+            <div class="imprint-canvas-wrap">
+              <canvas id="imprint-canvas-ja" width="560" height="110" style="max-width:100%; height:auto; display:block;"></canvas>
+            </div>
+            <p>お問い合わせは上記メールアドレス、または <a href="https://github.com/phuetter/Edge_GearLink/issues/new" target="_blank" rel="noopener" style="color:var(--cyan);">GitHub サポート窓口 ↗</a>（通常24〜48時間以内に返信）までお願いいたします。</p>
+          </div>
+        </div>
+
+        <!-- PANE 2: DATENSCHUTZ (DSGVO) -->
+        <div id="lpane-privacy" class="legal-pane">
+          <div data-de>
+            <h3>Datenschutzerklärung (DSGVO)</h3>
+            <h4>1. Grundsatz &amp; Verantwortlicher</h4>
+            <p>Der Schutz deiner personenbezogenen Daten ist uns wichtig. Verantwortlicher im Sinne der DSGVO ist der im Reiter <em>Impressum</em> genannte Betreiber. Diese Website setzt <strong>keine Werbe- oder Tracking-Cookies</strong> ein.</p>
+
+            <h4>2. Bereitstellung der Website (GitHub Pages)</h4>
+            <p>Diese statische Website wird über <strong>GitHub Pages</strong> (GitHub Inc., 88 Colin P Kelly Jr St, San Francisco, CA 94107, USA) gehostet. Beim Aufruf verarbeitet GitHub technisch erforderliche Verbindungsdaten (z. B. IP-Adresse, Zeitpunkt, Browsertyp) in Server-Logfiles, um die Seite sicher auszuliefern (Rechtsgrundlage: Art. 6 Abs. 1 lit. f DSGVO – berechtigtes Interesse an sicherem Betrieb; Zertifizierung nach EU-US Data Privacy Framework).</p>
+
+            <h4>3. Lokaler Browser-Flasher &amp; USB-Freischaltung (WebSerial)</h4>
+            <p>Das Aufspielen der Firmware (über das lokal eingebundene <em>ESP Web Tools</em>-Skript) sowie das Auslesen der Hardware-ID und Freischalten per USB erfolgen <strong>ausschließlich lokal in deinem Webbrowser</strong> über die WebSerial-Schnittstelle. Beim Flashen oder USB-Auslesen werden keine Daten an unsere Server übertragen.</p>
+
+            <h4>4. Zahlungsabwicklung via Polar (Merchant of Record)</h4>
+            <p>Für die Abwicklung von Käufen und die Bereitstellung von Software-Lizenzen nutzen wir den Dienst <strong>Polar</strong> (Polar Software Inc., USA). Polar agiert hierbei als <em>Merchant of Record</em> und verarbeitet die für den Zahlungsvorgang und die Rechnungsstellung erforderlichen Daten (z. B. Name, E-Mail-Adresse, Rechnungsanschrift, Umsatzsteuer-ID sowie Zahlungsdaten) in eigener datenschutzrechtlicher Verantwortlichkeit. Die Übermittlung an Polar erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung). Weitere Informationen zum Datenschutz bei Polar findest du unter: <a href="https://polar.sh" target="_blank" rel="noopener" style="color:var(--cyan);">https://polar.sh</a>.</p>
+
+            <h4>5. Technische Lizenzschlüssel-Berechnung (Cloudflare Workers)</h4>
+            <p>Nach erfolgreichem Abschluss bei Polar ruft dein Browser einmalig unseren Lizenz-Endpunkt auf <strong>Cloudflare Workers</strong> (Cloudflare Inc., USA; EU-US Data Privacy Framework) auf, um anhand der anonymen <code>checkout_id</code> und der 12-stelligen Hardware-ID deines Dongles deinen Freischaltcode kryptografisch zu berechnen (Art. 6 Abs. 1 lit. b DSGVO). Wir speichern dabei dauerhaft keine personenbezogenen Kundendaten in eigenen Datenbanken.</p>
+
+            <h4>6. Deine Betroffenenrechte</h4>
+            <p>Du hast nach der DSGVO jederzeit das Recht auf Auskunft (Art. 15), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) sowie ein Beschwerderecht bei einer Datenschutz-Aufsichtsbehörde (Art. 77 DSGVO).</p>
+          </div>
+
+          <div data-en>
+            <h3>Privacy Policy (GDPR)</h3>
+            <h4>1. Controller &amp; Zero Tracking</h4>
+            <p>The controller under GDPR is listed in the <em>Impressum</em> tab. This website uses <strong>no advertising cookies or analytics trackers</strong>.</p>
+            <h4>2. Hosting via GitHub Pages</h4>
+            <p>This static website is hosted on <strong>GitHub Pages</strong> (GitHub Inc., USA). GitHub processes technically required server log data (such as IP address and browser user-agent) to deliver the site securely (Art. 6(1)(f) GDPR).</p>
+            <h4>3. Local Browser Flashing &amp; WebSerial</h4>
+            <p>Flashing the ESP32 firmware and reading/unlocking your dongle via USB WebSerial take place <strong>entirely locally inside your browser</strong> without transmitting personal data to us.</p>
+            <h4>4. Payment Processing via Polar (Merchant of Record)</h4>
+            <p>For order processing and software license fulfillment, we use <strong>Polar</strong> (Polar Software Inc., USA). Polar acts as our <em>Merchant of Record</em> and processes billing and payment data (such as name, email, billing address, VAT ID, and payment method) as an independent controller under Art. 6(1)(b) GDPR (performance of a contract). Details: <a href="https://polar.sh" target="_blank" rel="noopener" style="color:var(--cyan);">https://polar.sh</a>.</p>
+            <h4>5. License Key Generation (Cloudflare Workers)</h4>
+            <p>Upon checkout completion, your browser queries our serverless endpoint on <strong>Cloudflare Workers</strong> using the <code>checkout_id</code> to verify payment status with Polar and compute the HMAC license key for your 12-character dongle ID (Art. 6(1)(b) GDPR). We do not store personal customer records in any database of our own.</p>
+          </div>
+
+          <div data-ja>
+            <h3>プライバシーポリシー（GDPR準拠）</h3>
+            <p>当サイトは広告クッキーや追跡ツールを使用しません。ホスティングには GitHub Pages を使用し、USB WebSerial によるファームウェア書込・ID読取はすべてブラウザ内でローカル処理されます。決済および請求処理は公式リセラー（Merchant of Record）である <strong>Polar Software Inc.</strong>（<a href="https://polar.sh" target="_blank" rel="noopener" style="color:var(--cyan);">polar.sh</a>）が独立したデータ管理者として安全に処理します。</p>
+          </div>
+        </div>
+
+        <!-- PANE 3: AGB, WIDERRUF & HAFTUNGSAUSSCHLUSS -->
+        <div id="lpane-terms" class="legal-pane">
+          <div data-de>
+            <h3>Nutzungsbedingungen, Widerrufshinweis &amp; Haftungsausschluss</h3>
+
+            <h4>1. Zahlungsabwicklung über Polar (Merchant of Record)</h4>
+            <p>Der Vertrieb und die Zahlungsabwicklung unserer Software-Lizenzen erfolgen über unseren autorisierten Wiederverkäufer (<em>Merchant of Record</em>) <strong>Polar Software Inc. („Polar“)</strong>. Mit dem Abschluss des Bestellvorgangs kommt der Kaufvertrag über die Zahlungsabwicklung mit Polar zustande; es gelten ergänzend die Allgemeinen Geschäftsbedingungen und Datenschutzbestimmungen von Polar (einsehbar unter <a href="https://polar.sh" target="_blank" rel="noopener" style="color:var(--cyan);">https://polar.sh</a>). Die Bereitstellung der Software sowie der technische Support erfolgen weiterhin direkt durch uns.</p>
+
+            <h4>2. Kostenlose Testphase &amp; Erlöschen des Widerrufsrechts bei digitalen Inhalten (§ 356 Abs. 5 BGB)</h4>
+            <p>Vor jedem Kauf stehen dir <strong>10 vollständige Trainings-Sessions à 30 Minuten kostenlos</strong> zur Verfügung, um Kompatibilität und Funktionsumfang mit deiner eigenen Hardware ausgiebig zu prüfen. Beim Erwerb der PRO-Lizenz wird unmittelbar nach Abschluss ein individuell und untrennbar an deine angegebene 12-stellige Dongle-Hardware-ID gebundener digitaler Lizenzschlüssel (<code>XXXX-XXXX-XXXX</code>) berechnet und bereitgestellt. Da die Ausführung des Vertrags über nicht auf einem körperlichen Datenträger befindliche digitale Inhalte mit der sofortigen Auslieferung des Lizenzschlüssels beginnt, <strong>erlischt das gesetzliche Widerrufsrecht mit Bereitstellung des Lizenzschlüssels (§ 356 Abs. 5 BGB)</strong>. Bitte prüfe vor Abschluss sorgfältig die eingegebene 12-stellige Hardware-ID.</p>
+
+            <h4>3. Bestimmungsgemäßer Gebrauch (Ausschließlich stationäres Indoor-Training!)</h4>
+            <p><strong>Wichtiger Sicherheitshinweis:</strong> <em>Edge GearLink</em> ist ausschließlich für das <strong>stationäre Indoor-Training auf fest eingespannten Rollentrainern / Smart-Bikes</strong> konzipiert. Die Nutzung oder Bedienung der App während der Fahrt im öffentlichen Straßenverkehr oder im Freien ist wegen Ablenkungs- und Unfallgefahr ausdrücklich untersagt!</p>
+
+            <h4>4. Drittanbieter-Hardware, Kompatibilität &amp; Markenhinweis</h4>
+            <p>Das Aufspielen der Firmware auf eigene Mikrocontroller-Hardware (z. B. <em>LILYGO T-Dongle-S3</em>) erfolgt eigenverantwortlich. <em>Edge GearLink</em> ist ein unabhängiges Zubehörprojekt und steht in keiner geschäftlichen Verbindung zu Garmin, Zwift, ROUVY, MyWhoosh, Apple oder LILYGO. Da Drittanbieter ihre Schnittstellen, Betriebssysteme oder Protokolle jederzeit ohne Vorankündigung ändern können, kann keine Garantie für den dauerhaften Fortbestand einzelner Drittanbieter-Funktionen übernommen werden.</p>
+
+            <h4>5. Haftungsbeschränkung</h4>
+            <p>Wir haften unbeschränkt nur bei Vorsatz und grober Fahrlässigkeit sowie bei schuldhafter Verletzung von Leben, Körper oder Gesundheit. Bei leicht fahrlässiger Verletzung wesentlicher Vertragspflichten (Kardinalpflichten) ist die Haftung der Höhe nach auf den vertragstypischen, vorhersehbaren Schaden (maximal den Lizenzpreis) begrenzt. Im Übrigen ist eine Haftung – insbesondere für Schäden an selbst geflashter Drittanbieter-Hardware, USB-Anschlüssen oder mittelbare Folgeschäden – ausgeschlossen.</p>
+          </div>
+
+          <div data-en>
+            <h3>Terms of Use, Refund Policy &amp; Disclaimer</h3>
+            <h4>1. Payment Processing via Polar (Merchant of Record)</h4>
+            <p>Sales and payment processing for our software licenses are conducted by our authorized reseller (<em>Merchant of Record</em>), <strong>Polar Software Inc. ("Polar")</strong>. By completing checkout, your purchase contract regarding payment and invoicing is formed with Polar under Polar's Terms and Privacy Policy (<a href="https://polar.sh" target="_blank" rel="noopener" style="color:var(--cyan);">https://polar.sh</a>). Software delivery and technical support remain provided directly by us.</p>
+
+            <h4>2. Free Trial &amp; Waiver of Right of Withdrawal for Instant Digital Keys</h4>
+            <p>Before purchasing, you receive <strong>10 full 30-minute sessions free of charge</strong> to verify compatibility with your hardware and training platform. Upon purchasing a PRO license, a custom cryptographic license key (<code>XXXX-XXXX-XXXX</code>) permanently bound to your submitted 12-character Dongle Hardware ID is generated and delivered immediately. Because performance of this digital content begins immediately upon key generation, <strong>the statutory right of withdrawal expires once the license key is issued (Sec. 356(5) German Civil Code / EU Consumer Rights Directive)</strong>. Please verify your 12-character Hardware ID carefully before checkout.</p>
+
+            <h4>3. Stationary Indoor Use Only (Safety Warning)</h4>
+            <p><em>Edge GearLink</em> is designed <strong>exclusively for stationary indoor cycling trainers</strong>. Operating the touchscreen controller while riding outdoors or in traffic is strictly prohibited due to risk of distraction and injury.</p>
+
+            <h4>4. Third-Party Hardware, Compatibility &amp; Limitation of Liability</h4>
+            <p>Flashing firmware onto third-party USB hardware (e.g., <em>LILYGO T-Dongle-S3</em>) is performed at your own responsibility. <em>Edge GearLink</em> is an independent project not affiliated with Garmin, Zwift, ROUVY, MyWhoosh, Apple, or LILYGO. Because third-party platforms may alter BLE/OS protocols at any time, uninterrupted future compatibility with external third-party updates cannot be guaranteed. Liability is unlimited only for intent, gross negligence, or injury to life, body, or health; for slight negligence of essential duties, liability is limited to foreseeable damages capped at the license fee paid.</p>
+          </div>
+
+          <div data-ja>
+            <h3>利用規約・返金ポリシー・免責事項</h3>
+            <p>ライセンスの販売・決済処理は公式リセラー（Merchant of Record）である <strong>Polar Software Inc.</strong>（<a href="https://polar.sh" target="_blank" rel="noopener" style="color:var(--cyan);">polar.sh</a>）が行います。ご購入前に<strong>30分×10回の無料トライアル</strong>で動作確認が可能です。PROライセンスキーは入力されたハードウェアID専用に即時生成・発行されるデジタルコンテンツであるため、キー発行後のキャンセル・返金（撤回権）は適用されません。また、本製品は<strong>屋内固定ローラー台専用</strong>であり、公道や屋外走行中の操作は固く禁じられています。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./legal-config.js"></script>
   <script>
     // === Polar.sh Checkout (Sandbox via ?sandbox=1 geschuetzt + Live spaeter fuer alle) & Cloudflare Lizenz-Worker ===
     const POLAR_LIVE_URL     = ""; // Spaeter Live-Checkout-Link hier eintragen -> schaltet Kauf fuer alle Besucher frei!
@@ -1521,7 +1876,86 @@
       if (checkoutId) {
         claimLicenseFromCheckout(checkoutId);
       }
+
+      const legalParam = (params.get("legal") || "").toLowerCase();
+      if (legalParam === "imprint" || legalParam === "privacy" || legalParam === "terms") {
+        openLegalModal(legalParam);
+      }
     })();
+
+    // === Rechtstexte-Modal & Bot-geschuetztes Impressum (Canvas-Rendering aus legal-config.js) ===
+    function renderSingleImprintCanvas(canvasId, langCode) {
+      const cvs = document.getElementById(canvasId);
+      if (!cvs) return;
+      const cfg = window.GEARLINK_LEGAL || {};
+      const lines = [];
+
+      if (cfg.operator) lines.push({ text: cfg.operator, bold: true, color: "#ffffff" });
+      if (cfg.careOf)   lines.push({ text: cfg.careOf,   bold: false, color: "#cbd5e1" });
+      if (cfg.street)   lines.push({ text: cfg.street,   bold: false, color: "#cbd5e1" });
+      if (cfg.city) {
+        const country = (langCode === "de") ? (cfg.countryDe || "") : (cfg.countryEn || "");
+        lines.push({ text: country ? `${cfg.city} • ${country}` : cfg.city, bold: false, color: "#cbd5e1" });
+      }
+      if (cfg.emailUser && cfg.emailDomain) {
+        const mailAddr = `${cfg.emailUser}\u0040${cfg.emailDomain}`;
+        const label = (langCode === "de") ? "E-Mail: " : "Email: ";
+        lines.push({ text: label + mailAddr, bold: false, color: "#38bdf8" });
+      }
+      if (cfg.vatId) {
+        const vatLabel = (langCode === "de") ? "USt-IdNr.: " : "VAT ID: ";
+        lines.push({ text: vatLabel + cfg.vatId, bold: false, color: "#94a3b8" });
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 2, 2);
+      const lineH = 23;
+      const logicalW = 540;
+      const logicalH = Math.max(36, lines.length * lineH + 8);
+      cvs.width  = logicalW * dpr;
+      cvs.height = logicalH * dpr;
+      cvs.style.width  = logicalW + "px";
+      cvs.style.height = logicalH + "px";
+
+      const ctx = cvs.getContext("2d");
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, logicalW, logicalH);
+
+      lines.forEach((ln, idx) => {
+        ctx.font = `${ln.bold ? "700" : "500"} 14.5px "Segoe UI", system-ui, sans-serif`;
+        ctx.fillStyle = ln.color;
+        ctx.fillText(ln.text, 2, 19 + idx * lineH);
+      });
+    }
+
+    function switchLegalTab(tabKey) {
+      ["imprint", "privacy", "terms"].forEach(k => {
+        const btn  = document.getElementById("ltab-" + k);
+        const pane = document.getElementById("lpane-" + k);
+        if (btn)  btn.classList.toggle("active", k === tabKey);
+        if (pane) pane.classList.toggle("active", k === tabKey);
+      });
+      if (tabKey === "imprint") {
+        renderSingleImprintCanvas("imprint-canvas-de", "de");
+        renderSingleImprintCanvas("imprint-canvas-en", "en");
+        renderSingleImprintCanvas("imprint-canvas-ja", "ja");
+      }
+    }
+
+    function openLegalModal(tabKey) {
+      const bd = document.getElementById("legal-backdrop");
+      if (!bd) return;
+      bd.classList.add("open");
+      switchLegalTab(tabKey || "imprint");
+    }
+
+    function closeLegalModal() {
+      const bd = document.getElementById("legal-backdrop");
+      if (bd) bd.classList.remove("open");
+    }
+
+    document.addEventListener("keydown", function(ev) {
+      if (ev.key === "Escape") closeLegalModal();
+    });
   </script>
 </body>
 </html>
