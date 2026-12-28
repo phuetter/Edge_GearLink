@@ -18,8 +18,8 @@
 window.GEARLINK_LEGAL = {
   operator:    "Peter Hütter (GearLinkLab)",
   careOf:      "",                  // Optional: z. B. "c/o Impressum-Service ..."
-  street:      "",                  // Deine Strasse + Hausnr. (oder Geschäftsadresse)
-  city:        "",                  // PLZ + Ort, z. B. "12345 Musterstadt"
+  street:      "Otterkuhle 17",                  // Deine Strasse + Hausnr. (oder Geschäftsadresse)
+  city:        "44795 Bochum",                  // PLZ + Ort, z. B. "12345 Musterstadt"
   countryDe:   "Deutschland",
   countryEn:   "Germany",
   emailUser:   "gearlinklab",       // Teil VOR dem @ (z. B. "Peter.huetter" oder "gearlinklab")
