@@ -814,6 +814,48 @@
       margin: 10px 0 14px;
     }
 
+    /* Contact Form inside Modal */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .contact-field { margin-bottom: 10px; }
+    .contact-field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+    .contact-field input,
+    .contact-field select,
+    .contact-field textarea {
+      width: 100%;
+      background: #0b101b;
+      border: 1px solid var(--border-accent);
+      border-radius: 8px;
+      padding: 9px 11px;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 0.86rem;
+    }
+    .contact-field textarea {
+      min-height: 105px;
+      resize: vertical;
+      line-height: 1.5;
+    }
+    .contact-field input:focus,
+    .contact-field select:focus,
+    .contact-field textarea:focus {
+      outline: none;
+      border-color: var(--cyan);
+    }
+    @media (max-width: 640px) {
+      .contact-grid { grid-template-columns: 1fr; }
+    }
+
     code {
       font-family: Consolas, monospace;
       font-size: 0.86em;
@@ -1250,8 +1292,8 @@
             <button id="polar-cta-btn" class="btn btn-primary" style="padding:10px 16px; font-size:0.88rem;" onclick="openPolarCheckout()">
               🚀 <span data-de>Interesse &amp; Early-Bird-Lizenz anfragen</span><span data-en>Register Interest &amp; Request Early-Bird</span><span data-ja>先行特典（Early-Bird）を申し込む</span>
             </button>
-            <button class="btn btn-secondary" style="padding:10px 14px; font-size:0.84rem;" onclick="openGithubIssue('feedback')">
-              💬 <span data-de>Wunsch / Feedback auf GitHub</span><span data-en>Submit Idea / Feedback</span><span data-ja>機能リクエスト・ご感想</span>
+            <button class="btn btn-secondary" style="padding:10px 14px; font-size:0.84rem;" onclick="openContactModal('feedback')">
+              ✉️ <span data-de>Wunsch / Feedback senden</span><span data-en>Send Idea / Feedback</span><span data-ja>機能リクエスト・ご感想</span>
             </button>
           </div>
 
@@ -1415,6 +1457,9 @@
       <span data-ja>本プロジェクトは独立したインドアサイクリング用アクセサリーであり、Garmin、Zwift、ROUVY、MyWhoosh、LILYGO とは提携関係にありません（屋内トレーナー専用）。</span>
 
       <div class="footer-legal-links" data-nosnippet>
+        <button type="button" onclick="openContactModal('support')">
+          <span data-de>Kontakt</span><span data-en>Contact</span><span data-ja>お問い合わせ</span>
+        </button>
         <button type="button" onclick="openLegalModal('imprint')">
           <span data-de>Impressum</span><span data-en>Legal Notice (Impressum)</span><span data-ja>運営者情報 (Impressum)</span>
         </button>
@@ -1458,7 +1503,7 @@
             <h4>Schnelle elektronische Kontaktaufnahme</h4>
             <ul>
               <li><strong>E-Mail:</strong> siehe Kontaktkasten oben (Antwort in der Regel innerhalb von 24–48 Stunden)</li>
-              <li><strong>Direktes Online-Support- &amp; Anfrageformular:</strong> <a href="https://github.com/phuetter/Edge_GearLink/issues/new" target="_blank" rel="noopener" style="color:var(--cyan);">GitHub Support- &amp; Kontaktkanal öffnen ↗</a></li>
+              <li><strong>Direktes Kontaktformular (ohne Konto):</strong> <a href="#" onclick="closeLegalModal();openContactModal('support');return false;" style="color:var(--cyan);">Kontaktformular direkt öffnen →</a></li>
             </ul>
             <p style="font-size:0.8rem; color:var(--muted);">Hinweis zur Online-Streitbeilegung / Verbraucherschlichtung (§ 36 VSBG): Wir sind weder verpflichtet noch bereit, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
           </div>
@@ -1471,7 +1516,7 @@
             <h4>Electronic Contact Channels</h4>
             <ul>
               <li><strong>Email:</strong> see contact box above (typical response time within 24–48 hours)</li>
-              <li><strong>Direct Online Support &amp; Inquiry Tracker:</strong> <a href="https://github.com/phuetter/Edge_GearLink/issues/new" target="_blank" rel="noopener" style="color:var(--cyan);">Open GitHub Support Ticket ↗</a></li>
+              <li><strong>Direct Contact Form (no account required):</strong> <a href="#" onclick="closeLegalModal();openContactModal('support');return false;" style="color:var(--cyan);">Open Contact Form →</a></li>
             </ul>
             <p style="font-size:0.8rem; color:var(--muted);">Consumer dispute resolution (§ 36 VSBG): We are neither obligated nor willing to participate in dispute resolution proceedings before a consumer arbitration board.</p>
           </div>
@@ -1480,7 +1525,7 @@
             <div class="imprint-canvas-wrap">
               <canvas id="imprint-canvas-ja" width="560" height="110" style="max-width:100%; height:auto; display:block;"></canvas>
             </div>
-            <p>お問い合わせは上記メールアドレス、または <a href="https://github.com/phuetter/Edge_GearLink/issues/new" target="_blank" rel="noopener" style="color:var(--cyan);">GitHub サポート窓口 ↗</a>（通常24〜48時間以内に返信）までお願いいたします。</p>
+            <p>お問い合わせは上記メールアドレス、または <a href="#" onclick="closeLegalModal();openContactModal('support');return false;" style="color:var(--cyan);">当サイトのお問い合わせフォーム →</a>（登録不要・通常24〜48時間以内に返信）までお願いいたします。</p>
           </div>
         </div>
 
@@ -1568,6 +1613,82 @@
             <p>ライセンスの販売・決済処理は公式リセラー（Merchant of Record）である <strong>Polar Software Inc.</strong>（<a href="https://polar.sh" target="_blank" rel="noopener" style="color:var(--cyan);">polar.sh</a>）が行います。ご購入前に<strong>30分×10回の無料トライアル</strong>で動作確認が可能です。PROライセンスキーは入力されたハードウェアID専用に即時生成・発行されるデジタルコンテンツであるため、キー発行後のキャンセル・返金（撤回権）は適用されません。また、本製品は<strong>屋内固定ローラー台専用</strong>であり、公道や屋外走行中の操作は固く禁じられています。</p>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Contact / Early-Bird Modal (No GitHub login required!) -->
+  <div id="contact-backdrop" class="legal-backdrop" data-nosnippet onclick="if(event.target===this)closeContactModal()">
+    <div class="legal-modal" role="dialog" aria-modal="true" aria-label="Contact Form" style="max-width:600px;">
+      <div class="legal-head">
+        <div style="font-weight:800; color:#fff; font-size:0.98rem;">
+          <span data-de>✉️ Kontakt &amp; Early-Bird Anfrage (kein Konto nötig)</span>
+          <span data-en>✉️ Contact &amp; Early-Bird Inquiry (no login required)</span>
+          <span data-ja>✉️ お問い合わせ・先行登録（登録不要）</span>
+        </div>
+        <button type="button" class="legal-close" onclick="closeContactModal()" title="Close">✕</button>
+      </div>
+      <div class="legal-body">
+        <div class="contact-field">
+          <label for="cf-topic">
+            <span data-de>Anliegen</span><span data-en>Topic</span><span data-ja>お問い合わせ内容</span>
+          </label>
+          <select id="cf-topic">
+            <option value="interest">🚀 Early-Bird / Beta-Lizenz anfragen</option>
+            <option value="feedback">💡 Wunsch / Feedback / Verbesserungsidee</option>
+            <option value="support">🛠️ Technischer Support / Frage</option>
+          </select>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-field" style="margin-bottom:0;">
+            <label for="cf-name">
+              <span data-de>Dein Name (optional)</span><span data-en>Your Name (optional)</span><span data-ja>お名前（任意）</span>
+            </label>
+            <input type="text" id="cf-name" placeholder="z. B. Max">
+          </div>
+          <div class="contact-field" style="margin-bottom:0;">
+            <label for="cf-setup">
+              <span data-de>Garmin Edge &amp; App</span><span data-en>Garmin Edge &amp; App</span><span data-ja>Garmin機種・アプリ</span>
+            </label>
+            <input type="text" id="cf-setup" placeholder="z. B. Edge 1040 • Zwift">
+          </div>
+        </div>
+
+        <div class="contact-field">
+          <label for="cf-dongle">
+            <span data-de>Dongle Hardware-ID (optional, falls vorhanden)</span><span data-en>Dongle Hardware ID (optional)</span><span data-ja>ドングルID（任意）</span>
+          </label>
+          <input type="text" id="cf-dongle" placeholder="z. B. A4CF1289E3B0" style="font-family:Consolas,monospace; text-transform:uppercase;">
+        </div>
+
+        <div class="contact-field">
+          <label for="cf-msg">
+            <span data-de>Deine Nachricht</span><span data-en>Your Message</span><span data-ja>メッセージ</span>
+          </label>
+          <textarea id="cf-msg" placeholder="Kurze Nachricht, Frage oder Wunsch..."></textarea>
+        </div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+          <button type="button" class="btn btn-primary" style="flex:1; min-width:210px;" onclick="sendContactViaMailto()">
+            <span data-de>✉️ Per E-Mail-Programm senden</span>
+            <span data-en>✉️ Send via Email App</span>
+            <span data-ja>✉️ メールアプリで送信</span>
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="copyContactMessage()">
+            <span data-de>📋 Text &amp; Adresse kopieren</span>
+            <span data-en>📋 Copy Text &amp; Address</span>
+            <span data-ja>📋 本文と宛先をコピー</span>
+          </button>
+        </div>
+
+        <div id="cf-feedback" style="margin-top:10px; font-size:0.82rem; color:#4ade80; min-height:18px;"></div>
+
+        <p style="margin-top:12px; padding-top:10px; border-top:1px solid var(--border); font-size:0.78rem; color:var(--muted);">
+          <span data-de>Für Entwickler mit GitHub-Konto: <a href="#" onclick="openGithubIssueFromContact();return false;" style="color:var(--cyan);">Optional auch direkt als GitHub Issue erstellen ↗</a></span>
+          <span data-en>For developers with a GitHub account: <a href="#" onclick="openGithubIssueFromContact();return false;" style="color:var(--cyan);">Optionally open as a GitHub Issue ↗</a></span>
+          <span data-ja>GitHubアカウントをお持ちの方：<a href="#" onclick="openGithubIssueFromContact();return false;" style="color:var(--cyan);">GitHub Issue として投稿 ↗</a></span>
+        </p>
       </div>
     </div>
   </div>
@@ -1664,7 +1785,7 @@
     function openPolarCheckout() {
       const activeUrl = getActivePolarCheckoutUrl();
       if (!activeUrl) {
-        openGithubIssue("interest");
+        openContactModal("interest");
         return;
       }
 
@@ -1965,8 +2086,93 @@
     }
 
     document.addEventListener("keydown", function(ev) {
-      if (ev.key === "Escape") closeLegalModal();
+      if (ev.key === "Escape") {
+        closeLegalModal();
+        closeContactModal();
+      }
     });
+
+    // === Direktes Kontakt- & Early-Bird-Modal (kein GitHub-Account erforderlich!) ===
+    function getSupportEmail() {
+      const cfg = window.GEARLINK_LEGAL || {};
+      if (cfg.emailUser && cfg.emailDomain) {
+        return `${cfg.emailUser}\u0040${cfg.emailDomain}`;
+      }
+      return "gearlinklab\u0040gmail.com";
+    }
+
+    function openContactModal(kind) {
+      const bd = document.getElementById("contact-backdrop");
+      if (!bd) return;
+      const topicEl = document.getElementById("cf-topic");
+      const dongleEl = document.getElementById("cf-dongle");
+      const fbEl = document.getElementById("cf-feedback");
+      if (topicEl && kind) topicEl.value = kind;
+      const mainId = (document.getElementById("chip-id-input").value || "").trim().toUpperCase();
+      if (mainId && dongleEl && !dongleEl.value) dongleEl.value = mainId;
+      if (fbEl) fbEl.textContent = "";
+      bd.classList.add("open");
+    }
+
+    function closeContactModal() {
+      const bd = document.getElementById("contact-backdrop");
+      if (bd) bd.classList.remove("open");
+    }
+
+    function buildContactPayload() {
+      const topic = document.getElementById("cf-topic").value;
+      const name  = (document.getElementById("cf-name").value || "").trim();
+      const setup = (document.getElementById("cf-setup").value || "").trim();
+      const idVal = (document.getElementById("cf-dongle").value || "").trim().toUpperCase();
+      const msg   = (document.getElementById("cf-msg").value || "").trim();
+
+      const subjMap = {
+        interest: "Early-Bird / Beta-Lizenz: GearLink Edge",
+        feedback: "Feedback / Wunsch: GearLink Edge",
+        support:  "Support-Anfrage: GearLink Edge"
+      };
+      const subject = (subjMap[topic] || "Kontakt: GearLink Edge") + (idVal ? ` (${idVal})` : "");
+      const lines = [];
+      if (name)  lines.push(`Name: ${name}`);
+      if (setup) lines.push(`Setup: ${setup}`);
+      if (idVal) lines.push(`Dongle-ID: ${idVal}`);
+      if (lines.length > 0) lines.push("");
+      lines.push(msg || (topic === "interest"
+        ? "Ich interessiere mich für GearLink Edge (Early-Bird / Beta-Zugang)."
+        : "Hallo GearLinkLab Team,"));
+      return { email: getSupportEmail(), subject, body: lines.join("\n"), topic };
+    }
+
+    function sendContactViaMailto() {
+      const p = buildContactPayload();
+      const mailto = `mailto:${p.email}?subject=${encodeURIComponent(p.subject)}&body=${encodeURIComponent(p.body)}`;
+      const fbEl = document.getElementById("cf-feedback");
+      if (fbEl) {
+        fbEl.textContent = `✓ E-Mail-Programm wird geöffnet (Empfänger: ${p.email}). Falls sich nichts öffnet, nutze „Text & Adresse kopieren“!`;
+      }
+      window.location.href = mailto;
+    }
+
+    function copyContactMessage() {
+      const p = buildContactPayload();
+      const full = `An: ${p.email}\nBetreff: ${p.subject}\n\n${p.body}`;
+      const fbEl = document.getElementById("cf-feedback");
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(full).then(() => {
+          if (fbEl) fbEl.textContent = `✓ Kopiert! Einfach in dein Webmail-Postfach an ${p.email} einfügen.`;
+        }).catch(() => {
+          if (fbEl) fbEl.textContent = `Empfänger: ${p.email} — Betreff: ${p.subject}`;
+        });
+      } else if (fbEl) {
+        fbEl.textContent = `Empfänger: ${p.email} — Betreff: ${p.subject}`;
+      }
+    }
+
+    function openGithubIssueFromContact() {
+      const p = buildContactPayload();
+      const url = `${GITHUB_ISSUES_NEW}?title=${encodeURIComponent(p.subject)}&body=${encodeURIComponent(p.body)}`;
+      window.open(url, "_blank", "noopener");
+    }
   </script>
 </body>
 </html>
