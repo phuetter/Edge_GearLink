@@ -888,15 +888,20 @@
         </p>
 
         <div class="cta-row">
-          <a href="#install" class="btn btn-primary">
-            <span data-de>⚡ Direkt im Browser flashen &amp; starten</span>
-            <span data-en>⚡ Flash in Browser &amp; Get Started</span>
-            <span data-ja>⚡ ブラウザから書き込んで始める</span>
+          <a href="https://apps.garmin.com/apps/191e4f45-c27d-44f5-80e2-c548edcde6f9" target="_blank" rel="noopener" class="btn btn-primary" style="background:linear-gradient(135deg,#0284c7 0%,#0369a1 100%); box-shadow:0 8px 24px rgba(2,132,199,0.35);">
+            <span data-de>📲 Im Garmin Connect IQ Store laden</span>
+            <span data-en>📲 Get on Garmin Connect IQ Store</span>
+            <span data-ja>📲 Garmin Connect IQ ストアで入手</span>
+          </a>
+          <a href="#install" class="btn btn-secondary">
+            <span data-de>⚡ Dongle im Browser flashen</span>
+            <span data-en>⚡ Flash Dongle in Browser</span>
+            <span data-ja>⚡ ドングルをブラウザで書込</span>
           </a>
           <a href="#docs" class="btn btn-secondary">
-            <span data-de>📄 PDF-Anleitungen</span>
-            <span data-en>📄 PDF User Guides</span>
-            <span data-ja>📄 PDF ガイドを見る</span>
+            <span data-de>📄 PDFs</span>
+            <span data-en>📄 PDFs</span>
+            <span data-ja>📄 PDF</span>
           </a>
         </div>
 
@@ -1166,39 +1171,45 @@
           </div>
         </div>
 
-        <!-- Step 2: Garmin PRG -->
+        <!-- Step 2: Official Garmin Connect IQ Store -->
         <div class="install-box">
           <span class="step-badge"><span data-de>SCHRITT 2 • GARMIN EDGE APP</span><span data-en>STEP 2 • GARMIN EDGE APP</span><span data-ja>STEP 2 • GARMIN EDGE アプリ</span></span>
-          <h3 data-de>Passende Garmin-App (<code>.prg</code>) kopieren</h3>
-          <h3 data-en>Copy Matching Garmin App (<code>.prg</code>)</h3>
-          <h3 data-ja>対応する Garmin アプリ（<code>.prg</code>）をコピー</h3>
-          <p style="color:var(--muted); font-size:0.9rem; margin-bottom:10px;" data-de>
-            Garmin Edge per USB anschließen und die passende Datei direkt in den Ordner <code>GARMIN/APPS/</code> legen:
-          </p>
-          <p style="color:var(--muted); font-size:0.9rem; margin-bottom:10px;" data-en>
-            Connect your Garmin Edge via USB and drop the matching file into <code>GARMIN/APPS/</code>:
-          </p>
-          <p style="color:var(--muted); font-size:0.9rem; margin-bottom:10px;" data-ja>
-            Garmin Edge をUSB接続し、お使いの機種に対応するファイルを <code>GARMIN/APPS/</code> フォルダへコピーします：
-          </p>
+          <h3 data-de>Offiziell über den Garmin Connect IQ Store</h3>
+          <h3 data-en>Install via Garmin Connect IQ Store</h3>
+          <h3 data-ja>Garmin Connect IQ ストアから公式インストール</h3>
+          <ol data-de>
+            <li>Unten auf <strong>Im Connect IQ Store laden</strong> klicken (oder in der App nach <em>„GearLink Edge“</em> suchen).</li>
+            <li>Wählt automatisch die passende Version für deinen <strong>Edge 840 / 850 / 1040 / 1050 / 1060</strong>.</li>
+            <li>Erhält automatische Updates &amp; schaltet die <strong>App-Einstellungen</strong> auf dem Handy frei (Copy &amp; Paste für den Lizenzcode).</li>
+          </ol>
+          <ol data-en>
+            <li>Click <strong>Get on Connect IQ Store</strong> below (or search <em>"GearLink Edge"</em> in the Connect IQ app).</li>
+            <li>Automatically delivers the right build for <strong>Edge 840 / 850 / 1040 / 1050 / 1060</strong>.</li>
+            <li>Includes automatic updates &amp; unlocks wireless <strong>App Settings</strong> on your phone (for Copy &amp; Paste license keys).</li>
+          </ol>
+          <ol data-ja>
+            <li>下のボタンをクリック（または Connect IQ アプリ内で <em>「GearLink Edge」</em> を検索）します。</li>
+            <li>お使いの機種（<strong>Edge 840 / 850 / 1040 / 1050 / 1060</strong>）向けビルドが自動で選ばれます。</li>
+            <li>自動アップデートに対応し、スマホの<strong>アプリ設定欄</strong>（ライセンスキーのコピペ送信）も利用できます。</li>
+          </ol>
 
-          <div class="prg-grid">
-            <a class="prg-link" href="./firmware/GarminBleKeypad_v2.2.1_Edge840.prg" download>
-              <span>Edge 840 / Solar</span> <small>v2.2.1 ↓</small>
-            </a>
-            <a class="prg-link" href="./firmware/GarminBleKeypad_v2.2.1_Edge850.prg" download>
-              <span>Edge 850</span> <small>v2.2.1 ↓</small>
-            </a>
-            <a class="prg-link" href="./firmware/GarminBleKeypad_v2.2.1_Edge1040.prg" download>
-              <span>Edge 1040 / Solar</span> <small>v2.2.1 ↓</small>
-            </a>
-            <a class="prg-link" href="./firmware/GarminBleKeypad_v2.2.1_Edge1050.prg" download>
-              <span>Edge 1050</span> <small>v2.2.1 ↓</small>
-            </a>
-            <a class="prg-link" style="grid-column: span 2;" href="./firmware/GarminBleKeypad_v2.2.1_Edge1060.prg" download>
-              <span>Edge 1060</span> <small>v2.2.1 ↓</small>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin-top:6px;">
+            <a class="btn btn-primary" style="background:linear-gradient(135deg,#0284c7 0%,#0369a1 100%); box-shadow:0 8px 24px rgba(2,132,199,0.35); width:100%; justify-content:center; text-align:center;"
+               href="https://apps.garmin.com/apps/191e4f45-c27d-44f5-80e2-c548edcde6f9" target="_blank" rel="noopener">
+              <span data-de>📲 GearLink Edge im Connect IQ Store laden ↗</span>
+              <span data-en>📲 Get GearLink Edge on Connect IQ Store ↗</span>
+              <span data-ja>📲 Connect IQ ストアで GearLink Edge を入手 ↗</span>
             </a>
           </div>
+          <p style="color:var(--muted); font-size:0.78rem; margin-top:10px; text-align:center;" data-de>
+            Kein USB-Kabel &amp; kein manuelles Kopieren von <code>.prg</code>-Dateien nötig • Offizieller Store-Release von <strong>GearLinkLab</strong>
+          </p>
+          <p style="color:var(--muted); font-size:0.78rem; margin-top:10px; text-align:center;" data-en>
+            No USB cable or manual <code>.prg</code> sideloading required • Official release by <strong>GearLinkLab</strong>
+          </p>
+          <p style="color:var(--muted); font-size:0.78rem; margin-top:10px; text-align:center;" data-ja>
+            USBケーブルや手動の <code>.prg</code> コピーは不要 • <strong>GearLinkLab</strong> 公式リリース
+          </p>
         </div>
       </div>
     </section>
