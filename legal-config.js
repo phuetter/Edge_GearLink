@@ -28,6 +28,6 @@ window.GEARLINK_LEGAL = {
 
   // === Preis- & optionale Promo-Steuerung (nur sichtbar, wenn ausgefuellt!) ===
   priceLabel:  "24,95 €",           // Regulaerer Einmalpreis inkl. MwSt. (kein Abo)
-  promoCode:   "",                  // z. B. "EARLYBIRD" -> leer lassen = keine Promo-Plakette anzeigen
-  promoLabel:  ""                   // z. B. "19,95 € (-20 % Early-Bird)"
+  promoCode:   "GearLink20",                  // z. B. "EARLYBIRD" -> leer lassen = keine Promo-Plakette anzeigen
+  promoLabel:  "Early Bird 20% off"                   // z. B. "19,95 € (-20 % Early-Bird)"
 };
