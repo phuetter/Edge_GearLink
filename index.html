@@ -1288,6 +1288,8 @@
             <strong>v2.2.1</strong> では、<strong>30分×10回分のフルセッションを無料体験</strong>できます（初回操作からカウント開始）。12桁の永久キー（<code>XXXX-XXXX-XXXX</code>）は、右側の <strong>USBワンクリック認証</strong> またはスマートフォンの <strong>Garmin Connect IQ アプリ設定（コピペ送信）</strong> の両方に対応しています。
           </p>
 
+          <div id="price-promo-box" style="display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin-bottom:12px;"></div>
+
           <div style="display:flex; flex-wrap:wrap; gap:10px;">
             <button id="polar-cta-btn" class="btn btn-primary" style="padding:10px 16px; font-size:0.88rem;" onclick="openPolarCheckout()">
               🚀 <span data-de>Interesse &amp; Early-Bird-Lizenz anfragen</span><span data-en>Register Interest &amp; Request Early-Bird</span><span data-ja>先行特典（Early-Bird）を申し込む</span>
@@ -1695,9 +1697,9 @@
 
   <script src="./legal-config.js"></script>
   <script>
-    // === Polar.sh Checkout (Test-Modus via ?sandbox=1 geschuetzt + Live spaeter fuer alle) & Cloudflare Lizenz-Worker ===
-    const POLAR_LIVE_URL     = ""; // Sobald Polar Live-Org freigegeben ist, hier eintragen -> schaltet Kauf fuer alle frei!
-    const POLAR_SANDBOX_URL  = "https://buy.polar.sh/polar_cl_raXxtCYIoQT4NGRMQZp4EM8UUnb0yv8U9VUyN4dNywn";
+    // === Polar.sh Live Checkout (GO LIVE!) & Cloudflare Lizenz-Worker ===
+    const POLAR_LIVE_URL     = "https://buy.polar.sh/polar_cl_raXxtCYIoQT4NGRMQZp4EM8UUnb0yv8U9VUyN4dNywn";
+    const POLAR_SANDBOX_URL  = "";
     const LICENSE_WORKER_URL = "https://edge-gearlink-license.gh4yb9kn4p.workers.dev";
     let isSandboxSession     = false;
 
@@ -1802,8 +1804,12 @@
         return;
       }
 
+      const cfg = window.GEARLINK_LEGAL || {};
+      const promoParam = (cfg.promoCode || "").trim()
+        ? `&discount_code=${encodeURIComponent(cfg.promoCode.trim())}`
+        : "";
       const sep = activeUrl.includes("?") ? "&" : "?";
-      const url = `${activeUrl}${sep}custom_field_data.dongle_id=${encodeURIComponent(cleanHex)}&reference_id=${encodeURIComponent(cleanHex)}&theme=dark`;
+      const url = `${activeUrl}${sep}custom_field_data.dongle_id=${encodeURIComponent(cleanHex)}&reference_id=${encodeURIComponent(cleanHex)}&theme=dark${promoParam}`;
       window.location.href = url;
     }
 
@@ -1998,6 +2004,22 @@
 
       const checkoutId = params.get("checkout_id");
       const sandboxFlag = params.get("sandbox");
+      const cfg = window.GEARLINK_LEGAL || {};
+      const curLangNow = document.body.getAttribute("data-lang");
+      const priceBox = document.getElementById("price-promo-box");
+      if (priceBox && cfg.priceLabel) {
+        const onceTxt = curLangNow === "de" ? "einmalig inkl. MwSt. • kein Abo"
+          : (curLangNow === "ja" ? "買い切り（税込）・サブスク不要" : "one-time incl. VAT • zero subscription");
+        let html = `<span style="font-size:1.35rem;font-weight:800;color:#fff;">${cfg.priceLabel}</span>`
+                 + `<span style="font-size:0.82rem;color:#94a3b8;">${onceTxt}</span>`;
+        if ((cfg.promoCode || "").trim()) {
+          const pLbl = (cfg.promoLabel || "").trim();
+          html += `<span style="padding:4px 10px;border-radius:999px;background:rgba(245,158,11,0.16);border:1px solid rgba(245,158,11,0.45);color:#fbbf24;font-size:0.78rem;font-weight:700;">`
+                + `🎟️ Code: <code>${cfg.promoCode.trim()}</code>${pLbl ? " — " + pLbl : ""}</span>`;
+        }
+        priceBox.innerHTML = html;
+      }
+
       if (sandboxFlag === "1" || sandboxFlag === "true" || checkoutId || POLAR_LIVE_URL) {
         isSandboxSession = !POLAR_LIVE_URL;
         const pillEl = document.getElementById("polar-mode-pill");
@@ -2008,8 +2030,14 @@
           pillEl.style.color = "#38bdf8";
           ctaBtn.innerHTML = "💳 Polar.sh Sandbox-Checkout starten";
         } else if (POLAR_LIVE_URL && pillEl && ctaBtn) {
-          pillEl.innerHTML = "✓ Polar.sh Lifetime Checkout";
-          ctaBtn.innerHTML = "💳 PRO-Lizenz kaufen / Promo-Code einlösen";
+          pillEl.style.borderColor = "rgba(34,197,94,0.45)";
+          pillEl.style.background = "rgba(34,197,94,0.14)";
+          pillEl.style.color = "#4ade80";
+          pillEl.innerHTML = curLangNow === "de" ? "✓ Polar.sh Live-Checkout"
+            : (curLangNow === "ja" ? "✓ Polar.sh 公式チェックアウト" : "✓ Polar.sh Live Checkout");
+          const pStr = cfg.priceLabel ? ` (${cfg.priceLabel})` : "";
+          ctaBtn.innerHTML = curLangNow === "de" ? `💳 PRO-Lizenz kaufen${pStr}`
+            : (curLangNow === "ja" ? `💳 PRO永久ライセンス購入${pStr}` : `💳 Buy Lifetime PRO${pStr}`);
         }
         if (sandboxFlag === "1" || checkoutId) {
           document.getElementById("unlock").scrollIntoView({ behavior: "smooth" });

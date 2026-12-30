@@ -24,5 +24,10 @@ window.GEARLINK_LEGAL = {
   countryEn:   "Germany",
   emailUser:   "info",              // Teil VOR dem @ (z. B. "info")
   emailDomain: "gearlinklab.cc",    // Teil NACH dem @ (z. B. "gearlinklab.cc")
-  vatId:       ""                   // Optional: USt-IdNr. (DE...) -> leer lassen, solange keine vorhanden!
+  vatId:       "",                  // Optional: USt-IdNr. (DE...) -> leer lassen, solange keine vorhanden!
+
+  // === Preis- & optionale Promo-Steuerung (nur sichtbar, wenn ausgefuellt!) ===
+  priceLabel:  "24,95 €",           // Regulaerer Einmalpreis inkl. MwSt. (kein Abo)
+  promoCode:   "",                  // z. B. "EARLYBIRD" -> leer lassen = keine Promo-Plakette anzeigen
+  promoLabel:  ""                   // z. B. "19,95 € (-20 % Early-Bird)"
 };
