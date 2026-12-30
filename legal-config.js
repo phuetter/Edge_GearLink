@@ -22,7 +22,7 @@ window.GEARLINK_LEGAL = {
   city:        "44795 Bochum",                  // PLZ + Ort, z. B. "12345 Musterstadt"
   countryDe:   "Deutschland",
   countryEn:   "Germany",
-  emailUser:   "gearlinklab",       // Teil VOR dem @ (z. B. "Peter.huetter" oder "gearlinklab")
-  emailDomain: "gmail.com",         // Teil NACH dem @ (z. B. "arcor.de" oder "gmail.com")
+  emailUser:   "info",              // Teil VOR dem @ (z. B. "info")
+  emailDomain: "gearlinklab.cc",    // Teil NACH dem @ (z. B. "gearlinklab.cc")
   vatId:       ""                   // Optional: USt-IdNr. (DE...) -> leer lassen, solange keine vorhanden!
 };
