@@ -1,37 +1,41 @@
-# Edge GearLink — Customizable Virtual Shifter & Remote Control for Garmin Edge
+<p align="center">
+  <img src="./assets/og_hero.jpg" alt="GearLink Edge – Virtual Shifter & Wireless Indoor Remote for Garmin Edge" width="760">
+</p>
 
-[![Live Website & 1-Click Web Flasher](https://img.shields.io/badge/Website_%26_Web_Flasher-phuetter.github.io%2FEdge__GearLink-e63841?style=for-the-badge)](https://phuetter.github.io/Edge_GearLink/)
+<h1 align="center">GearLink Edge</h1>
+<p align="center">
+  <strong>Customizable Virtual Shifter &amp; Wireless Indoor Remote for Garmin Edge (840–1060)</strong><br>
+  for <strong>Zwift</strong> (incl. Apple TV &amp; iPad), <strong>ROUVY</strong> &amp; <strong>MyWhoosh</strong> via the plug-and-play ESP32-S3 BLE Bridge.
+</p>
 
-Turn your **Garmin Edge (840 / 850 / 1040 / 1050 / 1060)** into a customizable wireless controller and ultra-low-latency (`15–35 ms`) **Virtual Shifter** for **Zwift** (incl. Apple TV & iPad), **ROUVY**, and **MyWhoosh** via a plug-and-play **LILYGO® T-Dongle-S3** (`0.96" LCD`).
-
----
-
-## 🌐 Official Product Page & 1-Click Browser Flasher
-
-👉 **English / Deutsch:** <https://phuetter.github.io/Edge_GearLink/>  
-👉 **日本語 (Japanese):** <https://phuetter.github.io/Edge_GearLink/?lang=ja>
-
----
-
-## ✨ Key Features (v2.2.0)
-
-- **Virtual Shifting for Zwift, ROUVY & MyWhoosh:** Seamless gear up/down control via native `Zwift Click` BLE emulation (works even on Apple TV & iPad!) plus keyboard shortcuts alongside normal Garmin workout recording.
-- **Freely Configurable Buttons:** Assign 58 HID keys (`SPACE`, `ENTER`, `ESC`, `TAB`, Arrows, `F1–F12`, `0–9`, `A–Z`) and 21 cycling presets directly on your Garmin Edge touchscreen.
-- **OS-Specific Print Screen Function:** Capture instant, clean screenshots on iOS/iPadOS, Windows, macOS, or Android mid-sprint without reaching for your tablet or keyboard.
-- **Sweat-Friendly Indoor UI & 5 Color Themes:** High-contrast auto-scaled buttons with 5 live themes (*Cockpit Dark*, *Classic*, *Colorblind Safe*, *Firehorse / 丙午*, and *Junkichi*), plus iPad on-screen keyboard toggle and *MAC-Lock*.
-- **Fair Try & Buy (v2.2.0):** Includes **10 full 30-minute training sessions** free (counted only from the first shift/key press), with lifetime silicon-bound unlock via **1-Click USB WebSerial** or **Garmin Connect IQ Smartphone App Settings** (zero subscriptions).
+<p align="center">
+  <a href="https://apps.garmin.com/apps/191e4f45-c27d-44f5-80e2-c548edcde6f9"><strong>📲 Garmin Connect IQ Store</strong></a> •
+  <a href="https://gearlinklab.cc/"><strong>🌐 Website (EN)</strong></a> •
+  <a href="https://gearlinklab.cc/de/"><strong>🇩🇪 Deutsch</strong></a> •
+  <a href="https://gearlinklab.cc/jp/"><strong>🇯🇵 日本語</strong></a>
+</p>
 
 ---
 
-## 🔌 Hardware Requirement
+## Highlights
+- **15–35 ms Virtual Shifting:** Native `Zwift Click` BLE emulation for Zwift & ROUVY (even on **Apple TV, iPad & Android**) plus full 30-gear `MyShift` support for MyWhoosh.
+- **58 Configurable Keys & 21 Presets:** Customize your layout directly on the Garmin Edge touchscreen — no PC required.
+- **OS-Specific Print Screen & iPad Keyboard Toggle:** Capture clean screenshots on Windows, macOS, iOS/iPadOS, and Android mid-sprint.
+- **5 Color Themes:** Cockpit Dark, Classic, Colorblind Safe (high-contrast), Junkichi & Firehorse.
+- **Fair Try & Buy:** **10 full 30-minute sessions free** (counted from your first shift/key press). Lifetime PRO unlock **€24.95 incl. VAT** — zero subscriptions.
 
-- **1× LILYGO® T-Dongle-S3 (with 0.96" ST7735 color LCD)** (~$15–20 / 15–20 €, zero soldering — flash directly in Chrome or Edge on the website above).
+## Required Hardware
+Because Garmin bike computers cannot natively act as a Bluetooth HID keyboard/shifter, **GearLink Edge** pairs with an off-the-shelf **LILYGO T-Dongle-S3** (0.96" LCD, ~$15–20). Flash the firmware in 20 seconds right in Chrome/Edge at **[https://gearlinklab.cc/](https://gearlinklab.cc/)**.
 
----
+## Documentation (PDF Guides)
+- **User Guide:** [EN](./pdfs/Edge_GearLink_User_Guide_EN.pdf) | [DE](./pdfs/Edge_GearLink_User_Guide_DE.pdf)
+- **No-IDE Installation:** [EN](./pdfs/Edge_GearLink_Installation_EN.pdf) | [DE](./pdfs/Edge_GearLink_Installation_DE.pdf)
+- **Release Notes:** [EN](./pdfs/Edge_GearLink_Release_Notes_EN.pdf) | [DE](./pdfs/Edge_GearLink_Release_Notes_DE.pdf)
+- **Latency Whitepaper:** [EN](./pdfs/Edge_GearLink_Latency_Whitepaper_EN.pdf) | [DE](./pdfs/Edge_GearLink_Latency_Whitepaper_DE.pdf)
 
-## 📄 User Guides (PDF)
+## Contact & Support
+- Website & Contact Form: **[https://gearlinklab.cc/](https://gearlinklab.cc/)**
+- Email: `info@gearlinklab.cc`
+- AI / LLM Summary: [`llms.txt`](https://gearlinklab.cc/llms.txt)
 
-- **User Guide:** [Deutsch](./pdfs/Edge_GearLink_User_Guide_DE.pdf) | [English](./pdfs/Edge_GearLink_User_Guide_EN.pdf)
-- **2-Minute No-IDE Setup:** [Deutsch](./pdfs/Edge_GearLink_Installation_DE.pdf) | [English](./pdfs/Edge_GearLink_Installation_EN.pdf)
-- **Release Notes (v0.9 – v2.2.0):** [Deutsch](./pdfs/Edge_GearLink_Release_Notes_DE.pdf) | [English](./pdfs/Edge_GearLink_Release_Notes_EN.pdf)
-- **Latency & Real-Time BLE Whitepaper:** [Deutsch](./pdfs/Edge_GearLink_Latency_Whitepaper_DE.pdf) | [English](./pdfs/Edge_GearLink_Latency_Whitepaper_EN.pdf)
+> **Safety & Legal Note:** Intended strictly for stationary indoor trainers — do not operate in road traffic. Independent cycling accessory project by **GearLinkLab**; not affiliated with Garmin, Zwift, ROUVY, MyWhoosh, or LILYGO.

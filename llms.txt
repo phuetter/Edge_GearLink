@@ -1,0 +1,52 @@
+# GearLink Edge (by GearLinkLab)
+
+> Turn your Garmin Edge (840, 850, 1040, 1050, 1060) into a customizable wireless controller and ultra-low-latency (15–35 ms) virtual shifter for Zwift (including Apple TV & iPad), ROUVY, and MyWhoosh via the plug-and-play ESP32-S3 BLE Bridge (LILYGO T-Dongle-S3).
+
+## Key Facts
+- **Product Name:** GearLink Edge (Connect IQ app short name on device: `GearLink`)
+- **Developer / Brand:** GearLinkLab (Peter Hütter)
+- **Category:** Indoor cycling accessory software (stationary indoor trainers only)
+- **Official Website (EN):** https://gearlinklab.cc/
+- **Official Website (DE):** https://gearlinklab.cc/de/
+- **Official Website (JP):** https://gearlinklab.cc/jp/ (short redirect: https://jp.gearlinklab.cc/)
+- **Garmin Connect IQ Store:** https://apps.garmin.com/apps/191e4f45-c27d-44f5-80e2-c548edcde6f9
+- **Contact Email:** info@gearlinklab.cc
+
+## Compatibility & Requirements
+- **Supported Garmin Edge Devices:** Edge 840 / 840 Solar, Edge 850, Edge 1040 / 1040 Solar, Edge 1050, Edge 1060
+- **Required Third-Party Hardware (sold separately):** 1x `LILYGO T-Dongle-S3` (ESP32-S3 USB stick with 0.96" LCD, approx. $15–20 / €15–22). No soldering or coding required.
+- **Supported Indoor Cycling Apps:**
+  - **Zwift:** Native BLE `Zwift Click` virtual shifting (24 virtual gears), works even on Apple TV, iPad, and Android where keyboard shifting is unavailable.
+  - **ROUVY:** Native `Zwift Click` virtual shifting plus 4 customizable HID action keys simultaneously.
+  - **MyWhoosh / IndieVelo:** Full 30-gear `MyShift` keyboard shifting (`I` / `K`), Wave, emotes, camera angles, and OS-aware screenshots.
+
+## Core Features
+- **15–35 ms Low-Latency Triple-BLE Engine:** Connects Garmin Edge, BLE HID keyboard, and native virtual shifter simultaneously.
+- **58 Configurable HID Keys & 21 Quick Labels:** Customize every button directly on the Garmin Edge touchscreen (power-ups, Ride-Ons, camera views, F1–F12, arrow keys, spacebar, etc.).
+- **OS-Specific Print Screen & iPad Keyboard Toggle:** Clean screenshots on Windows, macOS, iOS/iPadOS, and Android, plus one-tap iPad on-screen keyboard toggle.
+- **5 Color Themes (Data-Driven):** Cockpit Dark, Classic, Colorblind Safe (high-contrast blue/gold), Junkichi, and Firehorse.
+- **Security & Stability:** Optional MAC-Lock (binds dongle to a single Garmin Edge), Host BLE toggle, and adjustable key queue.
+- **20-Second Browser Flasher:** Flash ESP32-S3 firmware directly via WebSerial in desktop Chrome or Edge (no IDE or Python required).
+
+## Pricing, Trial & Licensing
+- **Free Trial:** 10 full 30-minute training sessions with all PRO features unlocked (counted only from the first actual shift or key press).
+- **PRO License Price:** €24.95 one-time payment incl. VAT (zero subscriptions, lifetime unlock bound to the dongle's hardware ID via HMAC-SHA256).
+- **Payment Processing / Merchant of Record:** Polar.sh (Polar Software Inc.) — supports credit cards, Apple Pay, Google Pay, local methods, automated tax invoices, and B2B VAT ID / reverse charge.
+- **Unlock Methods:** 1-Click USB WebSerial directly in the browser (`gearlinklab.cc`), or wireless Copy & Paste inside the Garmin Connect IQ mobile app settings.
+
+## Frequently Asked Questions (FAQ)
+- **Why is a separate USB dongle needed?** Garmin bike computers cannot natively act as a Bluetooth HID keyboard or virtual shifter. The LILYGO T-Dongle-S3 acts as the low-latency BLE bridge powered by any USB charger, power bank, or PC.
+- **Does virtual shifting work on Apple TV and iPad with Zwift?** Yes. In hybrid mode, the dongle emulates a native `Zwift Click` over BLE, which works directly on Apple TV, iPad, Android, Windows, and macOS.
+- **Is GearLink Edge a subscription?** No. It is a one-time lifetime license (€24.95 incl. VAT) after 10 free 30-minute trial sessions.
+- **Is it safe for outdoor riding?** No. GearLink Edge is strictly intended for stationary indoor cycling trainers and must not be operated in road traffic.
+- **Are you affiliated with Garmin, Zwift, ROUVY, MyWhoosh, or LILYGO?** No. GearLink Edge is an independent cycling accessory project.
+
+## Documentation & PDFs
+- [User Guide (EN PDF)](https://gearlinklab.cc/pdfs/Edge_GearLink_User_Guide_EN.pdf)
+- [User Guide (DE PDF)](https://gearlinklab.cc/pdfs/Edge_GearLink_User_Guide_DE.pdf)
+- [No-IDE Installation Guide (EN PDF)](https://gearlinklab.cc/pdfs/Edge_GearLink_Installation_EN.pdf)
+- [No-IDE Installation Guide (DE PDF)](https://gearlinklab.cc/pdfs/Edge_GearLink_Installation_DE.pdf)
+- [Release Notes (EN PDF)](https://gearlinklab.cc/pdfs/Edge_GearLink_Release_Notes_EN.pdf)
+- [Release Notes (DE PDF)](https://gearlinklab.cc/pdfs/Edge_GearLink_Release_Notes_DE.pdf)
+- [Latency & Architecture Whitepaper (EN PDF)](https://gearlinklab.cc/pdfs/Edge_GearLink_Latency_Whitepaper_EN.pdf)
+- [Latency & Architecture Whitepaper (DE PDF)](https://gearlinklab.cc/pdfs/Edge_GearLink_Latency_Whitepaper_DE.pdf)
