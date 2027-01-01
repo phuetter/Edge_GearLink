@@ -1588,7 +1588,7 @@
             <p>Das Aufspielen der Firmware (über das lokal eingebundene <em>ESP Web Tools</em>-Skript) sowie das Auslesen der Hardware-ID und Freischalten per USB erfolgen <strong>ausschließlich lokal in deinem Webbrowser</strong> über die WebSerial-Schnittstelle. Beim Flashen oder USB-Auslesen werden keine Daten an unsere Server übertragen.</p>
 
             <h4>5. Zahlungsabwicklung via Polar (Merchant of Record)</h4>
-            <p>Erst wenn du aktiv auf den Button zum Kauf einer PRO-Lizenz klickst, wird das Checkout-Skript unseres Zahlungsdienstleisters <strong>Polar</strong> (Polar Software Inc., 3500 South DuPont Highway, Dover, DE 19901, USA) nachgeladen und eine Verbindung zu dessen Servern aufgebaut. Polar agiert hierbei als <em>Merchant of Record</em> und verarbeitet die für den Zahlungsvorgang und die Rechnungsstellung erforderlichen Daten (z. B. Name, E-Mail-Adresse, Rechnungsanschrift, Umsatzsteuer-ID sowie Zahlungsdaten) in eigener datenschutzrechtlicher Verantwortlichkeit. Dabei können durch Polar und deren Zahlungsabwickler technisch notwendige Cookies zur Zahlungsabwicklung und Betrugsprävention gesetzt werden. Die Verarbeitung erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung). Weitere Informationen zum Datenschutz bei Polar findest du in der <a href="https://polar.sh" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);">Datenschutzerklärung von Polar</a>.</p>
+            <p>Erst wenn du aktiv auf den Button zum Kauf einer PRO-Lizenz klickst, wird das Checkout-Skript unseres Zahlungsdienstleisters <strong>Polar</strong> (Polar Software Inc., 3500 South DuPont Highway, Dover, DE 19901, USA) nachgeladen und eine Verbindung zu dessen Servern aufgebaut. Polar agiert hierbei als <em>Merchant of Record</em> und verarbeitet die für den Zahlungsvorgang und die Rechnungsstellung erforderlichen Daten (z. B. Name, E-Mail-Adresse, Rechnungsanschrift, Umsatzsteuer-ID sowie Zahlungsdaten) in eigener datenschutzrechtlicher Verantwortlichkeit. Dabei können durch Polar und deren Zahlungsabwickler technisch notwendige Cookies zur Zahlungsabwicklung und Betrugsprävention gesetzt werden. Die Verarbeitung erfolgt auf Grundlage von Art. 6 Abs. 1 lit. b DSGVO (Vertragserfüllung). Weitere Informationen zum Datenschutz bei Polar findest du in der <a href="https://polar.sh/legal/privacy-policy" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);">Datenschutzerklärung von Polar</a>.</p>
 
             <h4>6. Technische Lizenzschlüssel-Berechnung (Cloudflare Workers)</h4>
             <p>Nach erfolgreichem Kaufabschluss bei Polar ruft dein Browser einmalig unseren Lizenz-Endpunkt auf <strong>Cloudflare Workers</strong> (Cloudflare Inc., 101 Townsend St, San Francisco, CA 94107, USA; EU-US Data Privacy Framework) auf, um anhand der anonymen <code>checkout_id</code> und der 12-stelligen Hardware-ID deines Dongles deinen Freischaltcode kryptografisch zu berechnen (Art. 6 Abs. 1 lit. b DSGVO). Wir speichern dabei dauerhaft keine personenbezogenen Kundendaten in eigenen Datenbanken. Weitere Informationen findest du in der <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);">Datenschutzerklärung von Cloudflare</a>.</p>
@@ -1606,14 +1606,14 @@
             <h4>3. Local Browser Flashing &amp; WebSerial</h4>
             <p>Flashing the ESP32 firmware and reading/unlocking your dongle via USB WebSerial take place <strong>entirely locally inside your browser</strong> without transmitting personal data to us.</p>
             <h4>4. Payment Processing via Polar (Merchant of Record)</h4>
-            <p>For order processing and software license fulfillment, we use <strong>Polar</strong> (Polar Software Inc., USA). Polar acts as our <em>Merchant of Record</em> and processes billing and payment data (such as name, email, billing address, VAT ID, and payment method) as an independent controller under Art. 6(1)(b) GDPR (performance of a contract). Details: <a href="https://polar.sh" target="_blank" rel="noopener" style="color:var(--cyan);">https://polar.sh</a>.</p>
+            <p>For order processing and software license fulfillment, we use <strong>Polar</strong> (Polar Software Inc., USA). Polar acts as our <em>Merchant of Record</em> and processes billing and payment data (such as name, email, billing address, VAT ID, and payment method) as an independent controller under Art. 6(1)(b) GDPR (performance of a contract). Details: <a href="https://polar.sh/legal/privacy-policy" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);">https://polar.sh/legal/privacy-policy</a>.</p>
             <h4>5. License Key Generation (Cloudflare Workers)</h4>
             <p>Upon checkout completion, your browser queries our serverless endpoint on <strong>Cloudflare Workers</strong> using the <code>checkout_id</code> to verify payment status with Polar and compute the HMAC license key for your 12-character dongle ID (Art. 6(1)(b) GDPR). We do not store personal customer records in any database of our own.</p>
           </div>
 
           <div data-ja>
             <h3>プライバシーポリシー（GDPR準拠）</h3>
-            <p>当サイトは広告クッキーや追跡ツールを使用しません。ホスティングには GitHub Pages を使用し、USB WebSerial によるファームウェア書込・ID読取はすべてブラウザ内でローカル処理されます。決済および請求処理は公式リセラー（Merchant of Record）である <strong>Polar Software Inc.</strong>（<a href="https://polar.sh" target="_blank" rel="noopener" style="color:var(--cyan);">polar.sh</a>）が独立したデータ管理者として安全に処理します。</p>
+            <p>当サイトは広告クッキーや追跡ツールを使用しません。ホスティングには GitHub Pages を使用し、USB WebSerial によるファームウェア書込・ID読取はすべてブラウザ内でローカル処理されます。決済および請求処理は公式リセラー（Merchant of Record）である <strong>Polar Software Inc.</strong>（<a href="https://polar.sh/legal/privacy-policy" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);">polar.sh/legal/privacy-policy</a>）が独立したデータ管理者として安全に処理します。</p>
           </div>
         </div>
 
@@ -1655,7 +1655,7 @@
 
           <div data-ja>
             <h3>利用規約・返金ポリシー・免責事項</h3>
-            <p>ライセンスの販売・決済処理は公式リセラー（Merchant of Record）である <strong>Polar Software Inc.</strong>（<a href="https://polar.sh" target="_blank" rel="noopener" style="color:var(--cyan);">polar.sh</a>）が行います。ご購入前に<strong>30分×10回の無料トライアル</strong>で動作確認が可能です。PROライセンスキーは入力されたハードウェアID専用に即時生成・発行されるデジタルコンテンツであるため、キー発行後のキャンセル・返金（撤回権）は適用されません。また、本製品は<strong>屋内固定ローラー台専用</strong>であり、公道や屋外走行中の操作は固く禁じられています。</p>
+            <p>ライセンスの販売・決済処理は公式リセラー（Merchant of Record）である <strong>Polar Software Inc.</strong>（<a href="https://polar.sh/legal/privacy-policy" target="_blank" rel="noopener noreferrer" style="color:var(--cyan);">polar.sh/legal/privacy-policy</a>）が行います。ご購入前に<strong>30分×10回の無料トライアル</strong>で動作確認が可能です。PROライセンスキーは入力されたハードウェアID専用に即時生成・発行されるデジタルコンテンツであるため、キー発行後のキャンセル・返金（撤回権）は適用されません。また、本製品は<strong>屋内固定ローラー台専用</strong>であり、公道や屋外走行中の操作は固く禁じられています。</p>
           </div>
         </div>
       </div>
